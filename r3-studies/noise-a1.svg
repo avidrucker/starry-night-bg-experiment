@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="900" viewBox="0 0 1200 900">
+  <!-- A1 · multi-octave fractal noise, tinted.
+
+       numOctaves="5" is the whole point. Round 2's backdrop was four smooth
+       radial gradients, so all of its energy sat at one very large scale and
+       block-sd stayed flat (11.7 at 128px, 12.2 at 8px) while the references
+       climb (11.2 -> 15.6). Five octaves from baseFrequency 0.008 puts energy
+       at ~125, 62, 31, 16 and 8 user units simultaneously — structure at every
+       scale, which is what the measurement was actually asking for.
+
+       The source rect is filled with a GRADIENT, not a flat colour, so the
+       cloud is cooler and bluer up top and warmer/greener toward the floor.
+       feComposite operator="in" then carves that gradient with the noise
+       alpha, giving per-region tint for free. -->
+  <defs>
+    <linearGradient id="tint" x1="0.15" y1="0" x2="0.55" y2="1">
+      <stop offset="0"    stop-color="#0c3444"/>
+      <stop offset="0.32" stop-color="#10463c"/>
+      <stop offset="0.62" stop-color="#1a5c4a"/>
+      <stop offset="0.85" stop-color="#24735a"/>
+      <stop offset="1"    stop-color="#2b8163"/>
+    </linearGradient>
+
+    <filter id="cloud" x="0" y="0" width="100%" height="100%"
+            color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency="0.008" numOctaves="5"
+                    seed="17" stitchTiles="stitch" result="n"/>
+      <!-- Luminance of the noise -> alpha. The RGB rows are zeroed because the
+           noise colour itself is discarded; only its shape is wanted. -->
+      <feColorMatrix in="n" type="matrix" result="a"
+        values="0 0 0 0 0
+                0 0 0 0 0
+                0 0 0 0 0
+                0.34 0.42 0.24 0 0"/>
+      <!-- Contrast. fractalNoise clusters hard around 0.5, so without this the
+           whole field is a uniform half-tone and you gain nothing. -->
+      <feComponentTransfer in="a" result="a2">
+        <feFuncA type="linear" slope="2.6" intercept="-0.78"/>
+      </feComponentTransfer>
+      <feComposite in="SourceGraphic" in2="a2" operator="in"/>
+    </filter>
+  </defs>
+
+  <rect width="1200" height="900" fill="url(#tint)" filter="url(#cloud)"/>
+</svg>

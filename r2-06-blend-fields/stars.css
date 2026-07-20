@@ -1,0 +1,177 @@
+/* ── r2-06 · layered blend-mode fields ─────────────────────────────────────
+   THE IDEA. 02 places every star deliberately and then fights tiling's even
+   density with a mask. This one does the opposite: it stacks six ordinary
+   tiled gradient fields with `mix-blend-mode: screen` and lets the variety
+   EMERGE from where they happen to coincide.
+
+   Screen blending is the whole trick. Two overlapping dots don't occlude, they
+   add toward white — so a spot where three layers coincide is brighter and
+   visually larger than any single layer draws, and a spot where one layer sits
+   alone stays dim. Six layers on pairwise-mismatched tiles coincide in an
+   aperiodic pattern, so the field acquires a spread of apparent brightnesses
+   and sizes that is nowhere written down.
+
+   That's the appeal and it's also the honest limitation: the distribution is
+   emergent, so it can be nudged but not specified. 02 and 03 let you dial a
+   median diameter directly. Here you stack layers, measure, and adjust.
+
+   Clumping is handled by a mask, not by blending. The first attempt used a
+   multiply layer and failed outright — see the note further down, it's a
+   genuinely non-obvious interaction between blend modes and isolation.
+
+   Blinking is layer-wide, the same ceiling as 01, 02 and 04. But because the
+   layers BLEND rather than stack, a layer fading out doesn't just remove its
+   own stars — it dims every coincidence it was contributing to, so the whole
+   field shimmers rather than one plane of it winking. That's the one thing
+   this technique does that the other layer-wide ones can't.
+
+   Density: 48 gradients, tiles averaging ~245px square, computing to roughly
+   800 stars/MP before coincidences merge.
+   ------------------------------------------------------------------------ */
+
+.stars { isolation: isolate; }   /* keep the blending off the nebula behind */
+
+.blend {
+  position: absolute;
+  inset: 0;
+  mix-blend-mode: screen;
+  will-change: opacity;
+}
+
+/* ── L1 + L2 · the fine substrate. Small, numerous, and the layers most
+      likely to coincide with each other. ── */
+.l1 {
+  background-image:
+    radial-gradient(2.0px 2.0px at 21% 34%, #f2fff9 0 26%, #f2fff9a0 58%, #f2fff900 100%),
+    radial-gradient(2.3px 2.3px at 64% 11%, #ffffff 0 26%, #ffffffa0 58%, #ffffff00 100%),
+    radial-gradient(1.9px 1.9px at 43% 72%, #eafff6 0 26%, #eafff6a0 58%, #eafff600 100%),
+    radial-gradient(2.2px 2.2px at 86% 55%, #f2fff9 0 26%, #f2fff9a0 58%, #f2fff900 100%),
+    radial-gradient(2.0px 2.0px at 12% 61%, #9dffc8 0 26%, #9dffc8a0 58%, #9dffc800 100%),
+    radial-gradient(2.4px 2.4px at 55% 43%, #ffffff 0 26%, #ffffffa0 58%, #ffffff00 100%),
+    radial-gradient(1.8px 1.8px at 33% 6%,  #f2fff9 0 26%, #f2fff9a0 58%, #f2fff900 100%),
+    radial-gradient(2.1px 2.1px at 91% 87%, #7fe9ff 0 26%, #7fe9ffa0 58%, #7fe9ff00 100%);
+  background-size:
+    125px 148px, 132px 141px, 134px 138px, 135px 143px,
+    138px 134px, 141px 132px, 143px 135px, 148px 125px;
+  animation: pulse-a 6s ease-in-out infinite;
+}
+
+.l2 {
+  background-image:
+    radial-gradient(2.1px 2.1px at 47% 19%, #ffffff 0 26%, #ffffffa0 58%, #ffffff00 100%),
+    radial-gradient(1.9px 1.9px at 8%  48%, #f2fff9 0 26%, #f2fff9a0 58%, #f2fff900 100%),
+    radial-gradient(2.3px 2.3px at 72% 66%, #eafff6 0 26%, #eafff6a0 58%, #eafff600 100%),
+    radial-gradient(2.0px 2.0px at 29% 91%, #8fb4ff 0 26%, #8fb4ffa0 58%, #8fb4ff00 100%),
+    radial-gradient(2.2px 2.2px at 95% 27%, #ffffff 0 26%, #ffffffa0 58%, #ffffff00 100%),
+    radial-gradient(1.8px 1.8px at 58% 82%, #f2fff9 0 26%, #f2fff9a0 58%, #f2fff900 100%),
+    radial-gradient(2.4px 2.4px at 17% 14%, #e4ff9a 0 26%, #e4ff9aa0 58%, #e4ff9a00 100%),
+    radial-gradient(2.0px 2.0px at 80% 39%, #eafff6 0 26%, #eafff6a0 58%, #eafff600 100%);
+  background-size:
+    152px 117px, 155px 116px, 159px 114px, 160px 113px,
+    163px 117px, 166px 114px, 167px 116px, 173px 113px;
+  animation: pulse-b 8s ease-in-out infinite -2s;
+}
+
+/* ── L3 + L4 · the mid band. Fewer, bigger, and offset enough that their
+      coincidences with L1/L2 land in different places than L1/L2's do with
+      each other. ── */
+.l3 {
+  background-image:
+    radial-gradient(3.6px 3.6px at 38% 27%, #ffffff 0 22%, #ffffff8c 52%, #ffffff00 100%),
+    radial-gradient(4.1px 4.1px at 76% 58%, #f2fff9 0 22%, #f2fff98c 52%, #f2fff900 100%),
+    radial-gradient(3.3px 3.3px at 14% 76%, #9dffc8 0 22%, #9dffc88c 52%, #9dffc800 100%),
+    radial-gradient(3.9px 3.9px at 61% 9%,  #eafff6 0 22%, #eafff68c 52%, #eafff600 100%),
+    radial-gradient(3.5px 3.5px at 88% 84%, #ffffff 0 22%, #ffffff8c 52%, #ffffff00 100%),
+    radial-gradient(4.3px 4.3px at 25% 45%, #7fe9ff 0 22%, #7fe9ff8c 52%, #7fe9ff00 100%),
+    radial-gradient(3.7px 3.7px at 52% 68%, #f2fff9 0 22%, #f2fff98c 52%, #f2fff900 100%),
+    radial-gradient(3.1px 3.1px at 94% 15%, #ffffff 0 22%, #ffffff8c 52%, #ffffff00 100%);
+  background-size:
+    181px 159px, 184px 155px, 184px 160px, 187px 163px,
+    195px 166px, 199px 167px, 205px 173px, 206px 181px;
+  animation: pulse-a 11s ease-in-out infinite -4s;
+}
+
+.l4 {
+  background-image:
+    radial-gradient(4.4px 4.4px at 66% 33%, #f2fff9 0 22%, #f2fff98c 52%, #f2fff900 100%),
+    radial-gradient(3.8px 3.8px at 19% 62%, #ffffff 0 22%, #ffffff8c 52%, #ffffff00 100%),
+    radial-gradient(4.7px 4.7px at 83% 78%, #8fb4ff 0 22%, #8fb4ff8c 52%, #8fb4ff00 100%),
+    radial-gradient(3.4px 3.4px at 41% 16%, #eafff6 0 22%, #eafff68c 52%, #eafff600 100%),
+    radial-gradient(4.0px 4.0px at 7%  35%, #ffffff 0 22%, #ffffff8c 52%, #ffffff00 100%),
+    radial-gradient(4.9px 4.9px at 57% 89%, #9dffc8 0 22%, #9dffc88c 52%, #9dffc800 100%),
+    radial-gradient(3.6px 3.6px at 30% 53%, #ffd9a8 0 22%, #ffd9a88c 52%, #ffd9a800 100%),
+    radial-gradient(4.2px 4.2px at 97% 47%, #f2fff9 0 22%, #f2fff98c 52%, #f2fff900 100%);
+  background-size:
+    208px 184px, 212px 187px, 216px 195px, 221px 199px,
+    224px 205px, 226px 206px, 230px 208px, 235px 212px;
+  animation: pulse-b 14s ease-in-out infinite -6s;
+}
+
+/* ── L5 · the rare bright ones, and the accents. ── */
+.l5 {
+  background-image:
+    radial-gradient(6.2px 6.2px at 44% 24%, #ffffff 0 20%, #ffffff7a 50%, #ffffff00 100%),
+    radial-gradient(7.1px 7.1px at 78% 61%, #f2fff9 0 20%, #f2fff97a 50%, #f2fff900 100%),
+    radial-gradient(5.8px 5.8px at 16% 83%, #ffa8d8 0 20%, #ffa8d87a 50%, #ffa8d800 100%),
+    radial-gradient(6.7px 6.7px at 63% 42%, #7fe9ff 0 20%, #7fe9ff7a 50%, #7fe9ff00 100%),
+    radial-gradient(7.6px 7.6px at 31% 12%, #ffffff 0 20%, #ffffff7a 50%, #ffffff00 100%),
+    radial-gradient(6.0px 6.0px at 89% 92%, #c9a8ff 0 20%, #c9a8ff7a 50%, #c9a8ff00 100%),
+    radial-gradient(6.9px 6.9px at 52% 71%, #9dffc8 0 20%, #9dffc87a 50%, #9dffc800 100%),
+    radial-gradient(5.5px 5.5px at 9%  29%, #f2fff9 0 20%, #f2fff97a 50%, #f2fff900 100%);
+  background-size:
+    254px 230px, 259px 235px, 262px 237px, 265px 241px,
+    270px 248px, 272px 248px, 273px 254px, 276px 256px;
+  animation: pulse-a 17s ease-in-out infinite -9s;
+}
+
+/* ── L6 · out-of-focus bokeh. Blurred, so its contribution to a coincidence
+      is a broad glow rather than another core. ── */
+.l6 {
+  background-image:
+    radial-gradient(13px 13px at 36% 58%, #f2fff966 0 34%, #f2fff900 100%),
+    radial-gradient(16px 16px at 74% 22%, #9dffc855 0 34%, #9dffc800 100%),
+    radial-gradient(11px 11px at 18% 37%, #ffffff5c 0 34%, #ffffff00 100%),
+    radial-gradient(19px 19px at 59% 85%, #7fe9ff4a 0 34%, #7fe9ff00 100%),
+    radial-gradient(14px 14px at 92% 66%, #ffffff52 0 34%, #ffffff00 100%),
+    radial-gradient(12px 12px at 46% 8%,  #f2fff95c 0 34%, #f2fff900 100%),
+    radial-gradient(17px 17px at 27% 94%, #ffd9a844 0 34%, #ffd9a800 100%),
+    radial-gradient(15px 15px at 83% 45%, #ffffff4a 0 34%, #ffffff00 100%);
+  background-size:
+    283px 320px, 288px 323px, 290px 329px, 294px 332px,
+    297px 336px, 300px 337px, 308px 340px, 309px 347px;
+  filter: blur(2px);
+  animation: pulse-b 23s ease-in-out infinite -13s;
+}
+
+/* ── Clumping. This started as a `.damp` layer of large soft blobs with
+      mix-blend-mode: multiply, and it rendered the whole sky flat grey.
+
+      The reason is worth recording: `.stars` sets `isolation: isolate`, so the
+      group's initial backdrop is TRANSPARENT. Multiply is defined against a
+      backdrop, and where the backdrop's alpha is zero the compositing formula
+      collapses to "paint the source unchanged". The stars group is transparent
+      almost everywhere, so instead of darkening the field the damp layer simply
+      painted its own grey over it — measured luminance 181 and zero detectable
+      stars.
+
+      A mask has no such dependency: it multiplies ALPHA directly, backdrop or
+      no backdrop. ── */
+.stars {
+  -webkit-mask-image:
+    radial-gradient(240px 300px at 26% 38%, #000 0%, #000d 48%, #0000 100%),
+    radial-gradient(310px 220px at 70% 16%, #000 0%, #000d 48%, #0000 100%),
+    radial-gradient(270px 340px at 44% 78%, #000 0%, #000d 48%, #0000 100%),
+    radial-gradient(220px 260px at 86% 60%, #000 0%, #000d 48%, #0000 100%),
+    linear-gradient(#00000024, #00000024);
+  mask-image:
+    radial-gradient(240px 300px at 26% 38%, #000 0%, #000d 48%, #0000 100%),
+    radial-gradient(310px 220px at 70% 16%, #000 0%, #000d 48%, #0000 100%),
+    radial-gradient(270px 340px at 44% 78%, #000 0%, #000d 48%, #0000 100%),
+    radial-gradient(220px 260px at 86% 60%, #000 0%, #000d 48%, #0000 100%),
+    linear-gradient(#00000024, #00000024);
+  -webkit-mask-size: 970px 1060px, 1150px 820px, 1080px 1390px, 860px 1220px, 100% 100%;
+  mask-size: 970px 1060px, 1150px 820px, 1080px 1390px, 860px 1220px, 100% 100%;
+}
+
+@keyframes pulse-a { 0%, 100% { opacity: 1;  } 50% { opacity: .6; } }
+@keyframes pulse-b { 0%, 100% { opacity: .9; } 50% { opacity: .52; } }

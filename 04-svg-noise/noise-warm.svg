@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="900" viewBox="0 0 900 900">
+  <!-- The rare warm/cyan pops, plus a heavy blur pass for out-of-focus bokeh.
+       Two independent turbulence chains stacked as separate rects so the
+       colours interleave instead of tinting the same dots twice. -->
+  <filter id="warm" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency="0.25" numOctaves="1" seed="5" stitchTiles="stitch"/>
+    <feColorMatrix type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  1 0 0 0 0"/>
+    <feComponentTransfer result="sparse">
+      <feFuncA type="linear" slope="44" intercept="-31.5"/>
+    </feComponentTransfer>
+    <feFlood flood-color="#e9ff5c"/>
+    <feComposite in2="sparse" operator="in"/>
+    <feGaussianBlur stdDeviation="0.9"/>
+  </filter>
+  <filter id="cool" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency="0.12" numOctaves="1" seed="91" stitchTiles="stitch"/>
+    <feColorMatrix type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  1 0 0 0 0"/>
+    <feComponentTransfer result="sparse">
+      <feFuncA type="linear" slope="40" intercept="-28.4"/>
+    </feComponentTransfer>
+    <feFlood flood-color="#5fe6ff"/>
+    <feComposite in2="sparse" operator="in"/>
+    <feGaussianBlur stdDeviation="2.6"/>
+  </filter>
+  <rect width="900" height="900" filter="url(#warm)"/>
+  <rect width="900" height="900" filter="url(#cool)"/>
+</svg>

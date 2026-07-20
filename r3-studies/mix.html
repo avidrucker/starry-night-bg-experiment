@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Round 3 — mix and match</title>
+<link rel="stylesheet" href="base.css">
+
+<!-- All three cloud sheets are loaded up front and switched with the `disabled`
+     property. Swapping href instead would re-fetch and flash. -->
+<link rel="stylesheet" href="cloud-a1.css" data-cloud="a1">
+<link rel="stylesheet" href="cloud-a2.css" data-cloud="a2" disabled>
+<link rel="stylesheet" href="cloud-a3.css" data-cloud="a3" disabled>
+
+<script src="star-b1.js"></script>
+<script src="star-b2.js"></script>
+<script src="star-b3.js"></script>
+
+<style>
+  body { overflow: hidden; }
+  .sky { position: fixed; inset: 0; width: 100vw; height: 100vh; }
+
+  .bar {
+    position: fixed;
+    z-index: 10;
+    left: 50%;
+    bottom: 18px;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 10px;
+    padding: 8px;
+    border-radius: 12px;
+    background: #04100ecc;
+    border: 1px solid #1d3a2e;
+    backdrop-filter: blur(8px);
+    font: 13px/1.4 ui-sans-serif, system-ui, sans-serif;
+  }
+  .bar button {
+    cursor: pointer;
+    min-width: 168px;
+    padding: 9px 14px;
+    border-radius: 8px;
+    border: 1px solid #2a5344;
+    background: #0c2119;
+    color: #d6f5e6;
+    font: inherit;
+    text-align: left;
+  }
+  .bar button:hover { background: #113026; border-color: #3d7a63; }
+  .bar button b { color: #7fe9ff; font-weight: 600; }
+  .bar .hint {
+    align-self: center;
+    padding: 0 6px;
+    color: #6d9887;
+    font-size: 12px;
+  }
+</style>
+</head>
+<body>
+  <div class="sky">
+    <div class="cloud"></div>
+    <div class="stars"></div>
+  </div>
+
+  <div class="bar">
+    <button id="bCloud" type="button"></button>
+    <button id="bStar" type="button"></button>
+    <span class="hint">click to cycle · 9 combinations</span>
+  </div>
+
+<script>
+var CLOUDS = [
+  ["a1", "multi-octave turbulence"],
+  ["a2", "stacked CSS gradients"],
+  ["a3", "turbulence as light mask"]
+];
+var STARS = [
+  ["b1", "size ↔ saturation"],
+  ["b2", "b1 + bloom"],
+  ["b3", "two populations"]
+];
+
+var ci = 0, si = 0;
+var host = document.querySelector(".stars");
+var bCloud = document.getElementById("bCloud");
+var bStar = document.getElementById("bStar");
+
+function applyCloud() {
+  var want = CLOUDS[ci][0];
+  document.querySelectorAll("link[data-cloud]").forEach(function (l) {
+    l.disabled = l.dataset.cloud !== want;
+  });
+  bCloud.innerHTML = "Cloud <b>" + want.toUpperCase() + "</b> — " + CLOUDS[ci][1];
+}
+
+function applyStars() {
+  var want = STARS[si][0];
+  window.__stars[want](host);   // each builder clears the host first
+  bStar.innerHTML = "Stars <b>" + want.toUpperCase() + "</b> — " + STARS[si][1];
+}
+
+bCloud.onclick = function () { ci = (ci + 1) % CLOUDS.length; applyCloud(); };
+bStar.onclick = function () { si = (si + 1) % STARS.length; applyStars(); };
+
+// Arrow keys too — faster for A/B comparison than aiming at a button, and
+// flipping quickly is how you actually see a difference.
+document.addEventListener("keydown", function (e) {
+  if (e.key === "ArrowLeft" || e.key === "ArrowRight") { bCloud.onclick(); }
+  if (e.key === "ArrowUp" || e.key === "ArrowDown") { bStar.onclick(); }
+});
+
+applyCloud();
+applyStars();
+</script>
+</body>
+</html>

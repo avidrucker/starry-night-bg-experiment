@@ -1,0 +1,51 @@
+/* ── 03 · DOM particles + custom properties ────────────────────────────────
+   520 real elements. Each <i> carries its whole identity as inline custom
+   properties (--x --y --s --c --a --tw --fl --d --dx --dy); this stylesheet
+   contains exactly ONE rule that reads them.
+
+   That's the payoff: per-particle randomness (colour, size, blur, twinkle
+   rate, drift vector, negative delay so nothing starts in sync) with no
+   per-particle CSS and no JavaScript at runtime. Positions are in %, so the
+   field reflows to any container size — though density thins as the box grows,
+   since the element count is fixed.
+
+   The <i> is now a pure position carriage — it never animates. All motion is
+   the ::before blinking in place, each on its own clock (--tw) with its own
+   negative delay (--d), so no two stars are ever in phase. This is the only
+   version where every single star blinks independently; 01, 02 and 04 can
+   only pulse whole layers.
+
+   Cost: 520 composited layers. It's the heaviest of the five.
+   ------------------------------------------------------------------------ */
+
+.stars i {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: var(--s);
+  height: var(--s);
+  margin: calc(var(--s) / -2) 0 0 calc(var(--s) / -2);  /* centre on (x, y) */
+}
+
+.stars i::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: var(--c);
+  opacity: var(--a);
+  will-change: transform, opacity;
+  animation: twinkle var(--tw) ease-in-out var(--d) infinite;
+}
+
+/* Mid stars get a halo; near bokeh is blurred into a soft out-of-focus disc. */
+.stars i.m::before { box-shadow: 0 0 calc(var(--s) * 2) calc(var(--s) / 3) var(--c); }
+.stars i.b         { filter: blur(var(--b)); }
+.stars i.b::before { box-shadow: 0 0 var(--s) var(--c); }
+
+/* Twinkle scales as well as fades — a star that only fades reads as a dimmer;
+   one that also shrinks reads as atmospheric scintillation. */
+@keyframes twinkle {
+  0%, 100% { opacity: var(--a);              transform: scale(1); }
+  50%      { opacity: calc(var(--a) * 0.25); transform: scale(0.6); }
+}

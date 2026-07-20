@@ -1,0 +1,82 @@
+/* ── r2-01 · box-shadow starfield ─────────────────────────────────────────
+   Same technique as round 1, retuned. One element per depth layer; every star
+   is a single entry in that element's `box-shadow` list. 1760 stars over a
+   2000x1000 tile (see shadows.css — 78 KB of generated CSS, the real price of
+   this approach).
+
+   WHAT CHANGED. Round 1 measured every star at 1.1px across p10, median and
+   p90 — a size ratio of 1.0 where the references measure 3.8. Two layers were
+   crisp 1-2px dots and the other two were blurred so hard they never rose
+   above the backdrop at all. Now all four layers carry blur proportional to
+   their size and alpha high enough to register, which is what actually
+   produces the reference's soft discs.
+
+   The coverage problem is unchanged and unsolvable within the technique:
+   box-shadow offsets are absolute px and cannot repeat, so a 2000x1000 tile
+   leaves a bigger container empty. The ::after copies the list one tile-height
+   down and the <b> child copies it one tile-width right (with its own ::after
+   for the fourth quadrant), reaching 4000x2000. Past that you need another
+   copy, a bigger tile, or a different technique.
+   ------------------------------------------------------------------------ */
+
+.layer,
+.layer b {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 2px;
+  height: 2px;
+  border-radius: 50%;
+}
+
+.layer { will-change: opacity; }
+
+/* The vertical duplicate — inherits the entire shadow list for free. */
+.layer::after,
+.layer b::after {
+  content: "";
+  position: absolute;
+  top: 1000px;                    /* == TILE_H in gen_shadows2.py */
+  left: 0;
+  width: inherit;
+  height: inherit;
+  border-radius: inherit;
+  box-shadow: inherit;
+}
+
+/* The horizontal duplicate. Its own ::after covers the fourth quadrant. */
+.layer b {
+  left: 2000px;                   /* == TILE_W */
+  box-shadow: inherit;
+}
+
+/* Element size sets the star's core; the generated blur softens its edge. A
+   2px core at 0.5px blur still reads as a point, an 8px core at 3.5px blur
+   reads as a defocused disc — which is what the footage is full of. */
+.far  { box-shadow: var(--r2-far);
+        animation: breathe 5s ease-in-out infinite; }
+
+.mid  { box-shadow: var(--r2-mid);
+        animation: breathe 7s ease-in-out infinite -2s; }
+.mid, .mid b { width: 3px; height: 3px; }
+
+.glow { box-shadow: var(--r2-glow);
+        animation: breathe 9s ease-in-out infinite -4s; }
+.glow, .glow b { width: 5px; height: 5px; }
+
+.near { box-shadow: var(--r2-near);
+        animation: breathe 11s ease-in-out infinite -3s; }
+.near, .near b { width: 8px; height: 8px; }
+
+/* Whole-layer twinkle, and that's the whole animation. Individual box-shadows
+   can't be animated separately — this technique's hard ceiling. With the field
+   fixed in place, four layers pulsing as groups at mutually prime rates is all
+   there is, and their overlap has to read as shimmer. Compare r2-05, which
+   gets genuinely independent blinking out of a single element.
+
+   Shallower than round 1 (0.62 floor, not 0.55): the layers are denser and
+   softer now, so a deep group pulse is much more visible as a group. */
+@keyframes breathe {
+  0%, 100% { opacity: 1; }
+  50%      { opacity: 0.62; }
+}

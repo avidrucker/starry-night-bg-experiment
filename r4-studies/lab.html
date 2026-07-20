@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Round 4 — star lab</title>
+<link rel="stylesheet" href="base4.css">
+<link rel="stylesheet" href="cloud-c1.css" data-cloud="c1" disabled>
+<link rel="stylesheet" href="cloud-c2.css" data-cloud="c2">
+<link rel="stylesheet" href="cloud-c3.css" data-cloud="c3" disabled>
+<script src="stars-b2.js"></script>
+<style>
+  body { overflow: hidden; }
+  .sky { position: fixed; inset: 0; }
+
+  /* The hover target. Kept generous — a 20px corner is findable by accident
+     but not on purpose, and this is the only route back to the controls. */
+  .hotspot {
+    position: fixed;
+    z-index: 11;
+    top: 0;
+    left: 0;
+    width: 108px;
+    height: 108px;
+  }
+  .hotspot::after {
+    content: "controls";
+    position: absolute;
+    top: 14px;
+    left: 16px;
+    padding: 5px 10px;
+    border-radius: 7px;
+    background: #04100ecc;
+    border: 1px solid #1d3a2e;
+    color: #7ba695;
+    font: 12px ui-sans-serif, system-ui, sans-serif;
+    white-space: nowrap;
+    opacity: 0;
+    transition: opacity .18s;
+    pointer-events: none;
+  }
+  .hotspot:hover::after { opacity: 1; }
+  body.open .hotspot { pointer-events: none; }
+  body.open .hotspot::after { opacity: 0; }
+
+  .panel {
+    position: fixed;
+    z-index: 12;
+    top: 14px;
+    left: 14px;
+    width: 300px;
+    padding: 14px 16px 16px;
+    border-radius: 12px;
+    background: #04100ee6;
+    border: 1px solid #1d3a2e;
+    backdrop-filter: blur(10px);
+    color: #d6f5e6;
+    font: 13px/1.45 ui-sans-serif, system-ui, sans-serif;
+
+    opacity: 0;
+    visibility: hidden;
+    transform: translate(-8px, -8px) scale(.98);
+    transition: opacity .18s, transform .18s, visibility .18s;
+  }
+  body.open .panel {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+  }
+
+  .panel h2 {
+    margin: 0 0 10px;
+    font-size: 11px;
+    letter-spacing: .09em;
+    text-transform: uppercase;
+    color: #5d8a7a;
+  }
+  .close {
+    position: absolute;
+    top: 9px;
+    right: 9px;
+    width: 24px;
+    height: 24px;
+    cursor: pointer;
+    border-radius: 6px;
+    border: 1px solid #2a5344;
+    background: transparent;
+    color: #7ba695;
+    font: 13px/1 ui-sans-serif, system-ui, sans-serif;
+  }
+  .close:hover { background: #17402f; color: #eafff5; }
+
+  .row { margin-bottom: 13px; }
+  .row:last-of-type { margin-bottom: 0; }
+  .row label {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 5px;
+  }
+  .row label b { font-weight: 600; }
+  .row label span { color: #7fe9ff; font-size: 12px; }
+  input[type=range] { width: 100%; accent-color: #2f9e78; margin: 0; }
+  .ticks {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 2px;
+    color: #4d7565;
+    font-size: 10px;
+  }
+  .ticks i { font-style: normal; }
+
+  .bgrow { display: flex; gap: 6px; margin-bottom: 14px; }
+  .bgrow button {
+    flex: 1;
+    cursor: pointer;
+    padding: 7px 4px;
+    border-radius: 7px;
+    border: 1px solid #2a5344;
+    background: #0c2119;
+    color: #a9cfbf;
+    font: 12px ui-sans-serif, system-ui, sans-serif;
+  }
+  .bgrow button[aria-pressed=true] {
+    background: #17402f;
+    border-color: #4d9a7c;
+    color: #eafff5;
+  }
+  .reset {
+    margin-top: 13px;
+    width: 100%;
+    cursor: pointer;
+    padding: 7px;
+    border-radius: 7px;
+    border: 1px solid #2a5344;
+    background: transparent;
+    color: #7ba695;
+    font: inherit;
+  }
+  .reset:hover { background: #0c2119; color: #d6f5e6; }
+</style>
+</head>
+<body class="open">
+  <div class="sky">
+    <div class="cloud"></div>
+    <div class="stars"></div>
+  </div>
+
+  <div class="hotspot" id="hotspot"></div>
+
+  <div class="panel" id="panel">
+    <button class="close" type="button" id="close" title="Hide controls" aria-label="Hide controls">✕</button>
+
+    <h2>Background</h2>
+    <div class="bgrow">
+      <button type="button" data-bg="c1" aria-pressed="false">C1 · rd 1</button>
+      <button type="button" data-bg="c2" aria-pressed="true">C2 · rd 2</button>
+      <button type="button" data-bg="c3" aria-pressed="false">C3 · blend</button>
+    </div>
+
+    <h2>Stars</h2>
+    <div class="row">
+      <label for="sCount"><b>Count</b><span id="vCount"></span></label>
+      <input type="range" id="sCount" min="1" max="5" step="1" value="3">
+      <div class="ticks"><i>420</i><i>640</i><i>940</i><i>1400</i><i>2000</i></div>
+    </div>
+    <div class="row">
+      <label for="sCluster"><b>Clustering</b><span id="vCluster"></span></label>
+      <input type="range" id="sCluster" min="1" max="5" step="1" value="3">
+      <div class="ticks"><i>grid</i><i>random</i><i></i><i></i><i>clumped</i></div>
+    </div>
+    <div class="row">
+      <label for="sSize"><b>Size</b><span id="vSize"></span></label>
+      <input type="range" id="sSize" min="1" max="5" step="1" value="3">
+      <div class="ticks"><i>0.30×</i><i>0.44×</i><i>0.62×</i><i>0.80×</i><i>1×</i></div>
+    </div>
+    <button class="reset" type="button" id="reset">Reset to 3 / 3 / 3</button>
+  </div>
+
+<script>
+var L = window.__starLab;
+var host = document.querySelector(".stars");
+var sCount = document.getElementById("sCount");
+var sCluster = document.getElementById("sCluster");
+var sSize = document.getElementById("sSize");
+
+function render() {
+  var o = { count: +sCount.value, cluster: +sCluster.value, size: +sSize.value };
+  var r = L.build(host, o);
+  document.getElementById("vCount").textContent = r.count + " stars";
+  document.getElementById("vCluster").textContent = L.CLUSTER_LABELS[o.cluster - 1];
+  document.getElementById("vSize").textContent = r.sizeMul.toFixed(2) + "×";
+}
+
+[sCount, sCluster, sSize].forEach(function (el) {
+  el.addEventListener("input", render);
+});
+
+document.querySelectorAll("[data-bg]").forEach(function (b) {
+  b.addEventListener("click", function () {
+    var want = b.dataset.bg;
+    document.querySelectorAll("link[data-cloud]").forEach(function (l) {
+      l.disabled = l.dataset.cloud !== want;
+    });
+    document.querySelectorAll("[data-bg]").forEach(function (o) {
+      o.setAttribute("aria-pressed", String(o.dataset.bg === want));
+    });
+  });
+});
+
+document.getElementById("reset").addEventListener("click", function () {
+  sCount.value = sCluster.value = sSize.value = 3;
+  render();
+});
+
+/* Show on corner hover, hide only on an explicit ✕. Hiding on mouse-out would
+   snatch the panel away every time the pointer crossed its edge on the way to
+   a slider. Escape works too, and click covers touch, where hover does not
+   exist at all. */
+var open = function () { document.body.classList.add("open"); };
+document.getElementById("hotspot").addEventListener("mouseenter", open);
+document.getElementById("hotspot").addEventListener("click", open);
+document.getElementById("close").addEventListener("click", function () {
+  document.body.classList.remove("open");
+});
+document.addEventListener("keydown", function (e) {
+  if (e.key === "Escape") document.body.classList.remove("open");
+});
+
+render();
+</script>
+</body>
+</html>

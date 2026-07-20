@@ -1,0 +1,60 @@
+/* ── C2 · the ROUND 2 backdrop, ported ──────────────────────────────────────
+   A faithful port of shared/nebula2.css. Nothing removed — that file was
+   already fully static.
+
+   This is the backdrop r2-03 was sitting on, and r2-03 is the only demo across
+   three rounds that has been called close. So of everything built so far this
+   grade has the strongest claim to being the one that works.
+
+   Its structure, read off a 7x9 sample grid of both reference frames:
+     1. The vertical ramp is the dominant feature — dark along the top,
+        brightening steadily downward. Round 1 had no vertical structure.
+     2. The bright swells sit LOW AND CENTRAL, not bottom-left.
+     3. No violet anywhere. Round 1 invented that corner.
+   -------------------------------------------------------------------------- */
+
+.sky {
+  --deep:   #03191b;   /* top edge, darkest                  */
+  --body:   #073930;   /* the general mid-field              */
+  --floor:  #084234;   /* bottom edge, brightest of the ramp */
+  --swellA: #1a5745;   /* primary bright swell, lower-left   */
+  --swellB: #14503f;   /* secondary swell, lower-right       */
+  --cool:   #0d3a4a;   /* blue-teal patch, upper-right       */
+
+  background-color: var(--deep);
+  background-image: linear-gradient(
+    180deg,
+    var(--deep)   0%,
+    #052a26      38%,
+    var(--body)  68%,
+    var(--floor) 88%,
+    #073d33     100%
+  );
+}
+
+.cloud {
+  position: absolute;
+  inset: -12%;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(58% 40% at 34% 70%, #1a5745cc 0%, transparent 70%),
+    radial-gradient(46% 34% at 79% 62%, #14503fb3 0%, transparent 72%),
+    radial-gradient(52% 40% at 74% 24%, #0d3a4a99 0%, transparent 75%),
+    radial-gradient(42% 32% at 14% 30%, #06302999 0%, transparent 72%);
+  filter: blur(30px);
+  /* No saturate() — round 1's saturate(1.15) is a large part of why its
+     backdrop measured 0.97 saturation against the references' 0.85. */
+}
+
+/* Vignette. Much weaker than C1's: the references do darken at the edges, but
+   the bottom-right of reference B is one of its brighter regions, so a strong
+   vignette fights the vertical ramp. */
+.sky::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  background: radial-gradient(125% 95% at 50% 55%, transparent 55%, #02120f88 100%);
+}

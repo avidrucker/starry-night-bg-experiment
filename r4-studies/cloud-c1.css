@@ -1,0 +1,50 @@
+/* ── C1 · the ROUND 1 backdrop, ported ──────────────────────────────────────
+   A faithful port of shared/nebula.css with exactly one change: the drift
+   animation is gone. Round 1 slowly translated and scaled this layer; that was
+   never asked for, and it is not wanted.
+
+   Everything else is deliberately left alone, including the parts that
+   measured "wrong" in round 2 — the darker grade (luminance median ~28-34
+   against the references' 44-49), the saturate(1.15) that pushed saturation to
+   0.97 against ~0.85, and the violet bruise in the bottom-right corner that
+   appears in neither reference frame. Those were corrected in round 2 on the
+   strength of measurements, and round 2 was then rejected by eye. So this port
+   exists to ask the question the other way round: is the "wrong" grade
+   actually the better-looking one?
+   -------------------------------------------------------------------------- */
+
+.sky {
+  --deep:   #010b09;   /* darkest corner           */
+  --teal:   #04241d;   /* mid green body           */
+  --glow:   #0a4a37;   /* the bright green swell   */
+  --cobalt: #0d2b4a;   /* cool blue patch, upper-R */
+  --violet: #1b1233;   /* faint magenta bruise     */
+
+  background-color: var(--deep);
+}
+
+.cloud {
+  position: absolute;
+  inset: -20%;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(60% 45% at 30% 68%, var(--glow)   0%, transparent 70%),
+    radial-gradient(55% 40% at 78% 18%, var(--cobalt) 0%, transparent 72%),
+    radial-gradient(70% 55% at 12% 22%, var(--teal)   0%, transparent 75%),
+    radial-gradient(45% 35% at 88% 82%, var(--violet) 0%, transparent 70%),
+    radial-gradient(90% 70% at 50% 60%, var(--teal)   0%, var(--deep) 80%);
+  filter: blur(28px) saturate(1.15);
+  /* The inset:-20% bleed is retained even though nothing moves any more — the
+     blur still needs material past the edge or it reveals a hard boundary. */
+}
+
+/* Vignette, unchanged from round 1: stronger and higher than round 2's. */
+.sky::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  background: radial-gradient(120% 90% at 50% 45%, transparent 45%, #01090699 100%);
+}

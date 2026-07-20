@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Starry night — round 3, static art-direction studies</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 22px;
+    background: #060b0a;
+    color: #d6f5e6;
+    font: 14px/1.5 ui-sans-serif, system-ui, sans-serif;
+  }
+  h1 { font-size: 19px; margin: 0 0 4px; font-weight: 600; }
+  p.lede { margin: 0 0 10px; color: #7ba695; max-width: 74ch; }
+  a { color: #7fe9ff; }
+
+  h2 {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: .09em;
+    text-transform: uppercase;
+    color: #5d8a7a;
+    margin: 30px 0 4px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid #16261f;
+  }
+  h2 + p.lede { margin-bottom: 14px; }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 16px;
+    align-items: start;
+  }
+
+  figure {
+    margin: 0;
+    resize: both;
+    overflow: hidden;
+    min-width: 180px;
+    min-height: 180px;
+    height: 380px;
+    border: 1px solid #1a2a24;
+    border-radius: 10px;
+    background: #01090a;
+  }
+  figure.ref { border-color: #2f4a3c; }
+  iframe, figure img {
+    display: block;
+    width: 100%;
+    height: calc(100% - 26px);
+    border: 0;
+    object-fit: cover;
+    object-position: center;
+  }
+  figcaption {
+    height: 26px;
+    padding: 4px 9px;
+    color: #86b7a2;
+    font-size: 12px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    background: #0a1512;
+  }
+  figure.ref figcaption { background: #10241b; color: #a8dcc4; }
+  figcaption b { color: #d6f5e6; font-weight: 600; }
+
+  .mixer {
+    display: block;
+    margin: 14px 0 4px;
+    padding: 16px 20px;
+    border: 1px solid #2a5344;
+    border-radius: 10px;
+    background: #0c2119;
+    color: #d6f5e6;
+    text-decoration: none;
+    font-size: 15px;
+    font-weight: 600;
+  }
+  .mixer:hover { background: #113026; border-color: #3d7a63; }
+  .mixer span { display: block; margin-top: 3px; font-weight: 400; color: #7ba695; font-size: 13px; }
+</style>
+</head>
+<body>
+  <h1>Starry night background — round 3, static art-direction studies</h1>
+  <p class="lede">
+    Round 3 changes what is under test. Rounds 1 and 2 varied the rendering
+    technique and the art direction at the same time, so a demo that looked
+    wrong never told you which of the two was at fault — and round 2 hit nearly
+    every measured target while still not resembling the source. So: no
+    animation anywhere, clouds and stars separated, one variable at a time.
+  </p>
+  <p class="lede">
+    Rounds <a href="index.html">1</a> and <a href="index2.html">2</a> are
+    unchanged.
+  </p>
+
+  <h2>Source material</h2>
+  <div class="grid">
+    <figure class="ref">
+      <img src="ref/refA.png" alt="Reference frame from source video A">
+      <figcaption><b>Reference A</b> — 879 stars/MP, 4.7px median</figcaption>
+    </figure>
+    <figure class="ref">
+      <img src="ref/refB.png" alt="Reference frame from source video B">
+      <figcaption><b>Reference B</b> — 1888 stars/MP, 3.2px median</figcaption>
+    </figure>
+  </div>
+
+  <h2>Series A — clouds only, no stars</h2>
+  <p class="lede">
+    The measured gap is fine-scale structure. The references gain contrast as
+    you zoom in (luminance sd 11.2 → 15.6 as the sample block shrinks from
+    128px to 8px); round 2's backdrop was flat across the same range (11.7 →
+    12.2) because it was four smooth gradients with all their energy at one
+    large scale. Judge these on whether there is anything happening at arm's
+    length <em>and</em> up close.
+  </p>
+  <div class="grid">
+    <figure>
+      <iframe src="r3-studies/view.html?cloud=a1" title="A1 multi-octave turbulence"></iframe>
+      <figcaption><b>A1 · multi-octave turbulence</b> — feTurbulence, 5 octaves</figcaption>
+    </figure>
+    <figure>
+      <iframe src="r3-studies/view.html?cloud=a2" title="A2 stacked CSS gradients"></iframe>
+      <figcaption><b>A2 · stacked CSS gradients</b> — 152 radials at three scales, no SVG</figcaption>
+    </figure>
+    <figure>
+      <iframe src="r3-studies/view.html?cloud=a3" title="A3 turbulence as light mask"></iframe>
+      <figcaption><b>A3 · turbulence as light mask</b> — cloud adds light, never haze</figcaption>
+    </figure>
+  </div>
+
+  <h2>Series B — stars only, on black</h2>
+  <p class="lede">
+    All three fix Finding 2: in the references, star saturation rises with size
+    — small stars are near-white pinpricks, large ones are saturated bokeh
+    (0.13 → 0.40 across size quartiles). r2-03 measured 0.18 → 0.34 → 0.27 →
+    0.19: scrambled, and inverted at the top, so its biggest and most
+    noticeable stars were its least colourful.
+  </p>
+  <p class="lede">
+    <b>Black exaggerates saturation.</b> A star that looks right here will look
+    more muted over the teal ramp. These panes show you what each technique
+    <em>draws</em>; use the mixer below to judge colour in context.
+  </p>
+  <div class="grid">
+    <figure>
+      <iframe src="r3-studies/view.html?cloud=black&star=b1" title="B1 size-saturation coupling"></iframe>
+      <figcaption><b>B1 · size ↔ saturation</b> — continuous size distribution</figcaption>
+    </figure>
+    <figure>
+      <iframe src="r3-studies/view.html?cloud=black&star=b2" title="B2 bloom"></iframe>
+      <figcaption><b>B2 · B1 + bloom</b> — same seed as B1; halo is the only change</figcaption>
+    </figure>
+    <figure>
+      <iframe src="r3-studies/view.html?cloud=black&star=b3" title="B3 two populations"></iframe>
+      <figcaption><b>B3 · two populations</b> — tiny pinpricks + a few large bokeh</figcaption>
+    </figure>
+  </div>
+
+  <h2>Mix and match</h2>
+  <a class="mixer" href="r3-studies/mix.html">
+    Open the mixer →
+    <span>
+      Two buttons, nine combinations, full screen. Cloud and star layers are
+      fully independent, so any A works with any B. Arrow keys cycle too:
+      left/right for clouds, up/down for stars.
+    </span>
+  </a>
+  <p class="lede" style="margin-top:12px">
+    This is the pane that matters. The isolated panes above tell you what each
+    layer contributes; only here can you see whether a star field that looked
+    good on black still reads over a cloud that looked good empty.
+  </p>
+</body>
+</html>

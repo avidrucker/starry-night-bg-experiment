@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Round 4 study</title>
+<link rel="stylesheet" href="base4.css">
+<script src="stars-b2.js"></script>
+<script>
+// view.html?cloud=c1              -> that backdrop, no stars
+// view.html?cloud=c2&count=3&cluster=3&size=3  -> with a specific star setting
+(function () {
+  var P = new URLSearchParams(location.search);
+  var c = ["c1", "c2", "c3"].indexOf(P.get("cloud")) >= 0 ? P.get("cloud") : null;
+  window.__pick = {
+    cloud: c,
+    stars: P.has("count") || P.has("cluster") || P.has("size"),
+    count: +(P.get("count") || 3),
+    cluster: +(P.get("cluster") || 3),
+    size: +(P.get("size") || 3)
+  };
+  if (c) document.write('<link rel="stylesheet" href="cloud-' + c + '.css">');
+})();
+</script>
+</head>
+<body>
+  <div class="sky">
+    <div class="cloud"></div>
+    <div class="stars"></div>
+  </div>
+  <script>
+    if (window.__pick.stars) {
+      window.__starLab.build(document.querySelector(".stars"), window.__pick);
+    }
+  </script>
+</body>
+</html>

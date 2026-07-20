@@ -1,0 +1,71 @@
+/* ── 01 · box-shadow starfield ─────────────────────────────────────────────
+   THE CLASSIC. One 1px element per depth layer; every star is a single entry
+   in that element's `box-shadow` list. 2450 stars over a 2000x1000 tile
+   (see shadows.css — 88 KB of generated CSS, which is this technique's real
+   price tag).
+
+   The field does not move — stars only blink. That removes the usual scrolling
+   trick entirely, but NOT the coverage problem: box-shadows are absolute px
+   offsets and cannot repeat, so a 2000x1000 tile leaves a bigger container
+   empty. The ::after copies the list one tile-height down and the <b> child
+   copies it one tile-width right (with its own ::after for the fourth
+   quadrant), giving 4000x2000 of coverage. Past that you need another copy, a
+   bigger tile, or a different technique — 02 and 04 don't have this problem.
+   ------------------------------------------------------------------------ */
+
+.layer,
+.layer b {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1px;
+  height: 1px;
+  border-radius: 50%;
+}
+
+.layer { will-change: opacity; }
+
+/* The vertical duplicate — inherits the entire shadow list for free. */
+.layer::after,
+.layer b::after {
+  content: "";
+  position: absolute;
+  top: 1000px;                    /* == TILE_H in gen_shadows.py */
+  left: 0;
+  width: inherit;
+  height: inherit;
+  border-radius: inherit;
+  box-shadow: inherit;
+}
+
+/* The horizontal duplicate. Its own ::after covers the fourth quadrant. */
+.layer b {
+  left: 2000px;                   /* == TILE_W */
+  box-shadow: inherit;
+}
+
+.far  { box-shadow: var(--stars-far);
+        animation: breathe 5s ease-in-out infinite; }
+
+.mid  { box-shadow: var(--stars-mid);
+        animation: breathe 7s ease-in-out infinite -2s; }
+.mid, .mid b { width: 2px; height: 2px; }
+
+.glow { box-shadow: var(--stars-glow);
+        animation: breathe 9s ease-in-out infinite -4s; }
+.glow, .glow b { width: 3px; height: 3px; }
+
+.near { box-shadow: var(--stars-near);
+        animation: breathe 11s ease-in-out infinite -3s; }
+.near, .near b { width: 8px; height: 8px; }
+
+/* Whole-layer twinkle, and that's the whole animation — the field is fixed in
+   place. Individual box-shadows can't be animated separately, which is this
+   technique's hard ceiling: with no drift to distract the eye, all you have
+   left is four layers pulsing as groups at mutually prime rates. Their overlap
+   is what has to read as shimmer. Compare 03 and 05, where every star blinks
+   on its own clock. */
+@keyframes breathe {
+  0%, 100% { opacity: 1; }
+  50%      { opacity: 0.55; }
+}

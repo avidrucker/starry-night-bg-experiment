@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="800" viewBox="0 0 800 800">
+<!-- PASS 2 of 3 — the mid band. ~250 stars/megapixel, visibly larger and
+     softer than pass 1. Lower baseFrequency means fewer, broader features, so
+     size variety across the three passes is a consequence of the pass
+     structure rather than something hand-authored. Different seed so the
+     passes don't correlate and stack their stars on top of each other. -->
+<defs>
+  <linearGradient id="tint" x1="0.2" y1="1" x2="0.9" y2="0.1">
+    <stop offset="0.00" stop-color="#f2fff9"/>
+    <stop offset="0.18" stop-color="#ffffff"/>
+    <stop offset="0.31" stop-color="#8fb4ff"/>
+    <stop offset="0.45" stop-color="#ffffff"/>
+    <stop offset="0.58" stop-color="#9dffc8"/>
+    <stop offset="0.70" stop-color="#eafff6"/>
+    <stop offset="0.83" stop-color="#ffd9a8"/>
+    <stop offset="1.00" stop-color="#ffffff"/>
+  </linearGradient>
+
+  <filter id="f" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency="0.156" numOctaves="1"
+                  seed="47" stitchTiles="stitch" result="n"/>
+    <feColorMatrix in="n" type="matrix" result="a"
+                   values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  1 0 0 0 0"/>
+    <feComponentTransfer in="a" result="mask">
+      <feFuncA type="linear" slope="40" intercept="-29.9"/>
+    </feComponentTransfer>
+    <feComposite in="SourceGraphic" in2="mask" operator="in" result="stars"/>
+    <feGaussianBlur in="stars" stdDeviation="1.0" result="soft"/>
+    <feComponentTransfer in="soft">
+      <feFuncA type="linear" slope="1.3"/>
+    </feComponentTransfer>
+  </filter>
+</defs>
+<rect width="800" height="800" fill="url(#tint)" filter="url(#f)"/>
+</svg>

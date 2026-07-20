@@ -1,0 +1,8 @@
+# Playwright MCP scratch output — written outside the project, but it has
+# landed inside before now.
+.playwright-mcp/
+
+# OS / editor noise
+.DS_Store
+*.swp
+__pycache__/

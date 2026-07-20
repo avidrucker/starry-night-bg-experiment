@@ -1,0 +1,53 @@
+/* ── 04 · SVG feTurbulence noise ───────────────────────────────────────────
+   The stars aren't authored at all — they're *derived*. Each .svg here runs
+   fractal noise through a steep alpha threshold, so only the field's rare
+   bright peaks survive as specks, then floods them with a colour. Change one
+   `baseFrequency` and you change the density of the entire sky.
+
+   `stitchTiles="stitch"` makes the noise wrap, so the tiles repeat with no
+   seam. Density is fixed per px (background-size is in px), so like 02 this
+   scales to any container for free.
+
+   The catch: nothing inside the filter is animatable from CSS — you cannot
+   twinkle an individual speck. `.ghost` is the workaround, and it earns its
+   keep now that nothing drifts: it's a second copy of the fine layer offset
+   half a tile, pulsing in exact ANTI-PHASE with the first. So one set of
+   stars fades out as a different set fades in, at fixed positions, and total
+   sky brightness stays flat. Without the anti-phase pairing you'd just see
+   the whole sky breathe in and out, which reads as a dimmer, not a twinkle.
+   ------------------------------------------------------------------------ */
+
+.noise {
+  position: absolute;
+  inset: -10%;
+  background-repeat: repeat;
+  will-change: opacity;
+}
+
+.fine {
+  background-image: url("noise-fine.svg");
+  background-size: 600px 600px;
+  animation: pulse-a 5.5s ease-in-out infinite;
+}
+
+/* Half-tile offset + inverted pulse: where .fine dims, .ghost brightens. */
+.ghost {
+  background-position: 300px 300px;
+  animation: pulse-b 5.5s ease-in-out infinite;
+}
+
+.green {
+  background-image: url("noise-green.svg");
+  background-size: 700px 700px;
+  animation: pulse-a 8s ease-in-out infinite -2s;
+}
+
+.warm {
+  background-image: url("noise-warm.svg");
+  background-size: 900px 900px;
+  opacity: .9;
+  animation: pulse-b 12s ease-in-out infinite -5s;
+}
+
+@keyframes pulse-a { 0%, 100% { opacity: 1;   } 50% { opacity: .5; } }
+@keyframes pulse-b { 0%, 100% { opacity: .5; } 50% { opacity: 1; } }

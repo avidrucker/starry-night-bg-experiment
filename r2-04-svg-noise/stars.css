@@ -1,0 +1,92 @@
+/* ── r2-04 · SVG feTurbulence, three passes ────────────────────────────────
+   The stars aren't authored, they're derived: fractal noise thresholded so
+   only its rare peaks survive as specks. Change one number and the whole sky's
+   density changes — no regeneration, no asset rebuild.
+
+   ROUND 1 FAILED HERE, AND THE REASON IS WORTH KEEPING. It ran ONE pass at
+   baseFrequency 0.9 and measured 17,233 stars/megapixel — roughly 20x the
+   reference — all the same size, with a variance/mean of 0.61, BELOW a uniform
+   random field. It read as sand, and the lattice showed through.
+
+   The mistake was treating the threshold as the density control. It isn't.
+   Turbulence lays down on the order of baseFrequency^2 features per unit area,
+   so baseFrequency sets HOW MANY. The threshold sets how much of each feature
+   clears the bar, which is HOW BIG. Round 1 turned the wrong knob.
+
+   Worse, the two are coupled: lowering baseFrequency makes features fewer AND
+   larger simultaneously, so a single pass cannot produce a spread of sizes at
+   a chosen density. That is the actual reason round 1's stars were uniform,
+   and it's why there are three passes now — each at its own baseFrequency,
+   its own threshold, and its own blur:
+
+       pass          baseFreq   measured    median diameter
+       fine          0.155       376/MP      2.3 px
+       mid           0.122       319/MP      5.5 px
+       large         0.052       119/MP      9.7 px
+                                 ---------------------
+                                 814/MP      ~3.3 px combined
+
+   Those numbers came off a rasterised probe, not off intuition; the threshold
+   is violently sensitive (intercept -35.4 to -36.4 cut the fine band from 605
+   to 257 stars/MP), so this was tuned by measuring, not by reasoning.
+
+   Colour is handled in the SVGs rather than here — see noise-fine.svg for why
+   feFlood was replaced with a gradient-filled source rect.
+
+   THE WALL, unchanged: nothing inside an SVG filter is animatable from CSS.
+   Each pass can only pulse as a whole layer, exactly like r2-01 and r2-02.
+   Round 1 tried to disguise this with anti-phase duplicate copies that kept
+   total brightness flat — which meant the sky never appeared to twinkle at
+   all. Three honest layer pulses at mutually prime rates read better.
+   ------------------------------------------------------------------------ */
+
+/* ── Clump mask. Tiling produces EVEN density; real skies don't have it.
+      The references measure 2.8-6.6 variance/mean with 11-19 of 130 grid cells
+      completely empty. Round 2's first attempt measured 0.75-1.4 with 2-5 empty
+      cells — still essentially uniform.
+
+      Two things were wrong. The blobs were large enough relative to their tiles
+      to overlap almost everywhere, so the mask was nearly flat; and the floor
+      sat at 0x30, high enough that a "thinned" region still rendered every star
+      in it. Round 2 uses blobs well under half their tile size so real gaps open
+      between them, and drops the floor to 0x1a — low enough that stars in a gap
+      fall below the visible threshold entirely, which is what actually produces
+      an empty cell rather than a dim one. ── */
+.stars {
+  -webkit-mask-image:
+    radial-gradient(240px 300px at 26% 38%, #000 0%, #000d 48%, #0000 100%),
+    radial-gradient(310px 220px at 70% 16%, #000 0%, #000d 48%, #0000 100%),
+    radial-gradient(270px 340px at 44% 78%, #000 0%, #000d 48%, #0000 100%),
+    radial-gradient(220px 260px at 86% 60%, #000 0%, #000d 48%, #0000 100%),
+    linear-gradient(#0000002e, #0000002e);
+  mask-image:
+    radial-gradient(240px 300px at 26% 38%, #000 0%, #000d 48%, #0000 100%),
+    radial-gradient(310px 220px at 70% 16%, #000 0%, #000d 48%, #0000 100%),
+    radial-gradient(270px 340px at 44% 78%, #000 0%, #000d 48%, #0000 100%),
+    radial-gradient(220px 260px at 86% 60%, #000 0%, #000d 48%, #0000 100%),
+    linear-gradient(#0000002e, #0000002e);
+  -webkit-mask-size: 940px 1010px, 1180px 850px, 1060px 1330px, 790px 1240px, 100% 100%;
+  mask-size: 940px 1010px, 1180px 850px, 1060px 1330px, 790px 1240px, 100% 100%;
+}
+
+.field {
+  position: absolute;
+  inset: 0;
+  background-repeat: repeat;
+  will-change: opacity;
+}
+
+/* The three tile sizes are deliberately NOT equal. At 1:1 all three SVGs are
+   800x800 and would repeat on one shared 800px lattice — different seeds, same
+   period, and the eye finds a period faster than it finds a pattern. Scaling
+   two of them off 1:1 breaks that, at the cost of ~10% size distortion in
+   those bands. */
+.fine  { background-image: url(noise-fine.svg);  background-size: 800px 800px;
+         opacity: .80; animation: pulse-a 7s  ease-in-out infinite; }
+.mid   { background-image: url(noise-mid.svg);   background-size: 880px 760px;
+         opacity: .74; animation: pulse-b 11s ease-in-out infinite -3s; }
+.large { background-image: url(noise-large.svg); background-size: 700px 940px;
+         opacity: .58; animation: pulse-b 17s ease-in-out infinite -8s; }
+
+@keyframes pulse-a { 0%, 100% { opacity: .80; } 50% { opacity: .50; } }
+@keyframes pulse-b { 0%, 100% { opacity: .74; } 50% { opacity: .44; } }

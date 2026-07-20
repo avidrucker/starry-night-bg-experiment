@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="600" viewBox="0 0 600 600">
+  <!-- Procedural pinpricks.
+
+       fractalNoise gives a smooth field centred on 0.5 that rarely exceeds
+       ~0.85. That matters: a `gamma` transfer with a big exponent (the usual
+       first instinct) drives 0.85^70 to zero and you get an empty sky. The
+       working tool is a steep LINEAR ramp — slope 30, intercept -24.9 is
+       alpha 0 below R=0.83 and alpha 1 above R=0.863, i.e. a hard threshold
+       that only the noise field's rare peaks clear.
+
+       stitchTiles="stitch" is what makes the 600x600 tile seamless. -->
+  <filter id="f" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="1" seed="11" stitchTiles="stitch"/>
+    <feColorMatrix type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  1 0 0 0 0"/>
+    <feComponentTransfer result="sparse">
+      <feFuncA type="linear" slope="60" intercept="-45.6"/>
+    </feComponentTransfer>
+    <feFlood flood-color="#dcfff0"/>
+    <feComposite in2="sparse" operator="in"/>
+  </filter>
+  <rect width="600" height="600" filter="url(#f)"/>
+</svg>

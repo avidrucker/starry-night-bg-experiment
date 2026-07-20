@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Starry night — round 4, earlier backdrops + a star lab</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 22px;
+    background: #060b0a;
+    color: #d6f5e6;
+    font: 14px/1.5 ui-sans-serif, system-ui, sans-serif;
+  }
+  h1 { font-size: 19px; margin: 0 0 4px; font-weight: 600; }
+  p.lede { margin: 0 0 10px; color: #7ba695; max-width: 74ch; }
+  a { color: #7fe9ff; }
+
+  h2 {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: .09em;
+    text-transform: uppercase;
+    color: #5d8a7a;
+    margin: 30px 0 4px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid #16261f;
+  }
+  h2 + p.lede { margin-bottom: 14px; }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 16px;
+    align-items: start;
+  }
+  figure {
+    margin: 0;
+    resize: both;
+    overflow: hidden;
+    min-width: 180px;
+    min-height: 180px;
+    height: 380px;
+    border: 1px solid #1a2a24;
+    border-radius: 10px;
+    background: #01090a;
+  }
+  figure.ref { border-color: #2f4a3c; }
+  iframe, figure img {
+    display: block;
+    width: 100%;
+    height: calc(100% - 26px);
+    border: 0;
+    object-fit: cover;
+    object-position: center;
+  }
+  figcaption {
+    height: 26px;
+    padding: 4px 9px;
+    color: #86b7a2;
+    font-size: 12px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    background: #0a1512;
+  }
+  figure.ref figcaption { background: #10241b; color: #a8dcc4; }
+  figcaption b { color: #d6f5e6; font-weight: 600; }
+
+  .mixer {
+    display: block;
+    margin: 14px 0 4px;
+    padding: 16px 20px;
+    border: 1px solid #2a5344;
+    border-radius: 10px;
+    background: #0c2119;
+    color: #d6f5e6;
+    text-decoration: none;
+    font-size: 15px;
+    font-weight: 600;
+  }
+  .mixer:hover { background: #113026; border-color: #3d7a63; }
+  .mixer span { display: block; margin-top: 3px; font-weight: 400; color: #7ba695; font-size: 13px; }
+</style>
+</head>
+<body>
+  <h1>Starry night background — round 4</h1>
+  <p class="lede">
+    Round 3's clouds were all rejected, so round 4 stops inventing backdrops and
+    goes back to the two that already existed: the round-1 nebula and the
+    round-2 nebula, ported unchanged except that round 1's drift animation is
+    removed. The stars are round 3's B2, now with sliders instead of fixed
+    values.
+  </p>
+  <p class="lede">
+    Rounds <a href="index.html">1</a>, <a href="index2.html">2</a> and
+    <a href="index3.html">3</a> are unchanged.
+  </p>
+
+  <h2>Source material</h2>
+  <div class="grid">
+    <figure class="ref">
+      <img src="ref/refA.png" alt="Reference frame from source video A">
+      <figcaption><b>Reference A</b></figcaption>
+    </figure>
+    <figure class="ref">
+      <img src="ref/refB.png" alt="Reference frame from source video B">
+      <figcaption><b>Reference B</b></figcaption>
+    </figure>
+  </div>
+
+  <h2>The two backdrops, without stars</h2>
+  <p class="lede">
+    These disagree on grade, and the disagreement has never actually been
+    settled by eye. C1 measured "wrong" in round 2 — darker than the references
+    (luminance ~28–34 against 44–49), more saturated (0.97 against 0.85), and
+    carrying a violet corner that appears in neither reference. C2 is the
+    correction, and it is the backdrop r2-03 was sitting on — the one demo
+    across three rounds you have called close. Worth deciding directly rather
+    than trusting either the measurement or that association.
+  </p>
+  <div class="grid">
+    <figure>
+      <iframe src="r4-studies/view.html?cloud=c1" title="C1 round-1 backdrop"></iframe>
+      <figcaption><b>C1 · round-1 nebula</b> — darker, more saturated, has the violet corner</figcaption>
+    </figure>
+    <figure>
+      <iframe src="r4-studies/view.html?cloud=c2" title="C2 round-2 backdrop"></iframe>
+      <figcaption><b>C2 · round-2 nebula</b> — vertical ramp, low central swells, no violet</figcaption>
+    </figure>
+    <figure>
+      <iframe src="r4-studies/view.html?cloud=c3" title="C3 blend"></iframe>
+      <figcaption><b>C3 · blend</b> — C2's composition, C1's grade and colour range</figcaption>
+    </figure>
+  </div>
+  <p class="lede" style="margin-top:10px">
+    C3 takes one answer from each rather than averaging both. The vertical ramp
+    and the low central swells are C2's — that ramp is the strongest single
+    feature of both reference frames and C1 has nothing like it. The darker
+    exposure, the <code>saturate()</code>, the cool blue upper-right and a
+    third-strength trace of the violet corner are C1's, because C2's measured
+    accuracy costs it every colour except teal.
+  </p>
+
+  <h2>With stars, at the recentred defaults</h2>
+  <div class="grid">
+    <figure>
+      <iframe src="r4-studies/view.html?cloud=c1&count=3&cluster=3&size=3" title="C1 with stars"></iframe>
+      <figcaption><b>C1 + stars</b> — 940 stars, gentle swells, 0.62×</figcaption>
+    </figure>
+    <figure>
+      <iframe src="r4-studies/view.html?cloud=c2&count=3&cluster=3&size=3" title="C2 with stars"></iframe>
+      <figcaption><b>C2 + stars</b> — 940 stars, gentle swells, 0.62×</figcaption>
+    </figure>
+    <figure>
+      <iframe src="r4-studies/view.html?cloud=c3&count=3&cluster=3&size=3" title="C3 with stars"></iframe>
+      <figcaption><b>C3 + stars</b> — 940 stars, gentle swells, 0.62×</figcaption>
+    </figure>
+  </div>
+
+  <h2>Star lab</h2>
+  <a class="mixer" href="r4-studies/lab.html">
+    Open the lab →
+    <span>
+      Full screen, any of the three backdrops, three 5-notch sliders. The
+      controls hide themselves — hover the top-left corner to bring them back,
+      ✕ or Escape to dismiss.
+    </span>
+  </a>
+  <p class="lede" style="margin-top:12px">
+    <b>Count</b> 420 / 640 / 940 / 1400 / 2000 stars.
+    <b>Clustering</b> uniform grid / random / gentle swells / clumped / very
+    clumped.
+    <b>Size</b> 0.30× / 0.44× / 0.62× / 0.80× / 1×.
+  </p>
+  <p class="lede">
+    Round 3's B2 — 420 stars at 1× — is no longer the middle of anything. It
+    sits at the low end of count and the high end of size, which is the
+    recentring: many more stars, much smaller.
+  </p>
+  <p class="lede">
+    Clustering notch 1 is not simply "less than random". Random placement makes
+    plenty of accidental clumps on its own, so the uniform end abandons random
+    placement for a jittered grid — one star per cell at a random offset. That
+    is the only thing genuinely more even than random.
+  </p>
+  <p class="lede">
+    The field is seeded, so the same slider positions always give the same sky
+    and a nudge shows you the parameter rather than a fresh random draw. Colour
+    and brightness are derived from each star's <em>unscaled</em> diameter, so
+    the size slider is a pure visual scale and does not quietly restyle the
+    field as you move it.
+  </p>
+</body>
+</html>

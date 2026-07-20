@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="800" viewBox="0 0 800 800">
+<!-- PASS 3 of 3 — the large band. ~80 stars/megapixel: the defocused bokeh
+     discs the footage is full of and round 1 had none of. Lowest
+     baseFrequency, heaviest blur, lowest final alpha, since the nearest and
+     most out-of-focus lights in the reference are also the dimmest per pixel
+     even though they cover the most area. -->
+<defs>
+  <linearGradient id="tint" x1="0" y1="0.3" x2="1" y2="1">
+    <stop offset="0.00" stop-color="#ffffff"/>
+    <stop offset="0.22" stop-color="#9dffc8"/>
+    <stop offset="0.40" stop-color="#f2fff9"/>
+    <stop offset="0.58" stop-color="#7fe9ff"/>
+    <stop offset="0.76" stop-color="#ffffff"/>
+    <stop offset="1.00" stop-color="#ffa8d8"/>
+  </linearGradient>
+
+  <filter id="f" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency="0.068" numOctaves="1"
+                  seed="103" stitchTiles="stitch" result="n"/>
+    <feColorMatrix in="n" type="matrix" result="a"
+                   values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  1 0 0 0 0"/>
+    <feComponentTransfer in="a" result="mask">
+      <feFuncA type="linear" slope="34" intercept="-25.0"/>
+    </feComponentTransfer>
+    <feComposite in="SourceGraphic" in2="mask" operator="in" result="stars"/>
+    <feGaussianBlur in="stars" stdDeviation="1.25" result="soft"/>
+    <feComponentTransfer in="soft">
+      <feFuncA type="linear" slope="1.0"/>
+    </feComponentTransfer>
+  </filter>
+</defs>
+<rect width="800" height="800" fill="url(#tint)" filter="url(#f)"/>
+</svg>

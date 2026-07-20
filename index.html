@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Starry night — 5 CSS techniques</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 22px;
+    background: #060b0a;
+    color: #d6f5e6;
+    font: 14px/1.5 ui-sans-serif, system-ui, sans-serif;
+  }
+  h1 { font-size: 19px; margin: 0 0 4px; font-weight: 600; }
+  p.lede { margin: 0 0 20px; color: #7ba695; max-width: 64ch; }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+    gap: 16px;
+    align-items: start;
+  }
+
+  /* Each pane is independently resizable — drag the bottom-right corner.
+     That IS the test: every technique has to hold up at any aspect ratio. */
+  figure {
+    margin: 0;
+    resize: both;
+    overflow: hidden;
+    min-width: 180px;
+    min-height: 160px;
+    height: 290px;
+    border: 1px solid #1a2a24;
+    border-radius: 10px;
+    background: #01090a;
+  }
+  iframe { display: block; width: 100%; height: calc(100% - 26px); border: 0; }
+  figcaption {
+    height: 26px;
+    padding: 4px 9px;
+    color: #86b7a2;
+    font-size: 12px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    background: #0a1512;
+  }
+  figcaption b { color: #d6f5e6; font-weight: 600; }
+</style>
+</head>
+<body>
+  <h1>Starry night background — five CSS-only techniques</h1>
+  <p class="lede">
+    Identical nebula backdrop in all five, so what you're comparing is purely the
+    star technique. <b>Drag the bottom-right corner of any pane to resize it</b> —
+    that's the real test, since the brief was "any arbitrary size". Watch which
+    ones keep their star density and which ones stretch or thin out.
+  </p>
+
+  <div class="grid">
+    <figure>
+      <iframe src="01-box-shadow/index.html" title="box-shadow starfield"></iframe>
+      <figcaption><b>01 · box-shadow</b> — 2450 stars in one shadow list per layer</figcaption>
+    </figure>
+    <figure>
+      <iframe src="02-tiled-gradients/index.html" title="tiled radial-gradients"></iframe>
+      <figcaption><b>02 · tiled gradients</b> — zero star elements, coprime tile grids</figcaption>
+    </figure>
+    <figure>
+      <iframe src="03-dom-particles/index.html" title="DOM particles"></iframe>
+      <figcaption><b>03 · DOM particles</b> — 520 elements, per-particle custom props</figcaption>
+    </figure>
+    <figure>
+      <iframe src="04-svg-noise/index.html" title="SVG feTurbulence"></iframe>
+      <figcaption><b>04 · SVG noise</b> — stars derived from fractal noise, not authored</figcaption>
+    </figure>
+    <figure>
+      <iframe src="05-perspective-3d/index.html" title="perspective depth field"></iframe>
+      <figcaption><b>05 · perspective 3D</b> — real depth, 180 identical tags via nth-child</figcaption>
+    </figure>
+  </div>
+</body>
+</html>

@@ -1,0 +1,142 @@
+/* ── 05 · perspective depth field ──────────────────────────────────────────
+   Two ideas at once.
+
+   (1) REAL 3D, HELD STILL. The container has `perspective` and each star sits
+       at a fixed `translateZ`. Nothing travels — but the depth is genuine, and
+       the browser derives each star's rendered SIZE and its offset from the
+       perspective origin from that one z value. So a single 10px base size
+       yields a 2px far pinprick and an 8px near disc, with correct radial
+       placement, and the CSS never states a second size. That's the payoff
+       versus 01, where every layer's size and spacing is hand-tuned.
+
+   (2) NO PER-ELEMENT MARKUP. All 180 <i>s are byte-identical. Their positions,
+       colours, depths and blink phases come from :nth-child() buckets on
+       COPRIME moduli — 17 x-slots × 13 y-slots × 5 colours × 4 depths ×
+       9 timings, plus 11 × 3 jitter offsets. Sharing no factors, the buckets
+       don't resynchronise within 180 elements, so the field reads as random
+       from rules alone. This is the "no build step" answer to 03 — the cost is
+       ~60 selector rules instead of 03's one rule plus a generator.
+   ------------------------------------------------------------------------ */
+
+.stars {
+  perspective: 700px;
+  perspective-origin: 42% 55%;   /* off-centre, matching the footage's flow */
+  transform-style: preserve-3d;
+}
+
+.stars i {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 10px;                   /* ONE size — perspective scales it per depth */
+  height: 10px;
+  border-radius: 50%;
+  background: #dcfff0;
+  box-shadow: 0 0 6px currentColor;
+  color: #dcfff0;
+  will-change: opacity;
+  animation: blink 6s ease-in-out infinite;
+}
+
+/* ── x: 17 slots ────────────────────────────────────────────────────────────
+   The slot COUNT matters more than it looks. With 11 x-slots and 7 y-slots
+   there are only 77 cells for 180 stars, and a stationary field lands on that
+   lattice hard enough to see it. 17 x 13 = 221 cells for 180 stars leaves most
+   cells empty, which reads as scatter. (The Z-travel version could get away
+   with 11 x 7 because the motion smeared the grid.) */
+.stars i:nth-child(17n+1)  { left:  3%; }
+.stars i:nth-child(17n+2)  { left: 41%; }
+.stars i:nth-child(17n+3)  { left: 17%; }
+.stars i:nth-child(17n+4)  { left: 68%; }
+.stars i:nth-child(17n+5)  { left: 88%; }
+.stars i:nth-child(17n+6)  { left: 29%; }
+.stars i:nth-child(17n+7)  { left: 54%; }
+.stars i:nth-child(17n+8)  { left:  9%; }
+.stars i:nth-child(17n+9)  { left: 77%; }
+.stars i:nth-child(17n+10) { left: 35%; }
+.stars i:nth-child(17n+11) { left: 62%; }
+.stars i:nth-child(17n+12) { left: 95%; }
+.stars i:nth-child(17n+13) { left: 22%; }
+.stars i:nth-child(17n+14) { left: 84%; }
+.stars i:nth-child(17n+15) { left: 47%; }
+.stars i:nth-child(17n+16) { left: 71%; }
+.stars i:nth-child(17n)    { left: 12%; }
+
+/* ── y: 13 slots ────────────────────────────────────────────────────────── */
+.stars i:nth-child(13n+1)  { top:  8%; }
+.stars i:nth-child(13n+2)  { top: 47%; }
+.stars i:nth-child(13n+3)  { top: 22%; }
+.stars i:nth-child(13n+4)  { top: 71%; }
+.stars i:nth-child(13n+5)  { top: 90%; }
+.stars i:nth-child(13n+6)  { top: 35%; }
+.stars i:nth-child(13n+7)  { top: 60%; }
+.stars i:nth-child(13n+8)  { top: 14%; }
+.stars i:nth-child(13n+9)  { top: 80%; }
+.stars i:nth-child(13n+10) { top: 28%; }
+.stars i:nth-child(13n+11) { top: 66%; }
+.stars i:nth-child(13n+12) { top: 41%; }
+.stars i:nth-child(13n)    { top: 94%; }
+
+/* ── jitter: knocks stars off the exact column/row lines. Moduli 11 and 3 are
+      coprime with 17 and 13, so the offsets don't track the slots. ───────── */
+.stars i:nth-child(11n+1)  { margin-left: -13px; }
+.stars i:nth-child(11n+2)  { margin-left:   7px; }
+.stars i:nth-child(11n+3)  { margin-left:  -4px; }
+.stars i:nth-child(11n+4)  { margin-left:  11px; }
+.stars i:nth-child(11n+5)  { margin-left:  -9px; }
+.stars i:nth-child(11n+6)  { margin-left:  15px; }
+.stars i:nth-child(11n+7)  { margin-left:   3px; }
+.stars i:nth-child(11n+8)  { margin-left: -16px; }
+.stars i:nth-child(11n+9)  { margin-left:   6px; }
+.stars i:nth-child(11n+10) { margin-left: -18px; }
+.stars i:nth-child(11n)    { margin-left:  19px; }
+
+.stars i:nth-child(3n+1) { margin-top:  -9px; }
+.stars i:nth-child(3n+2) { margin-top:   4px; }
+.stars i:nth-child(3n)   { margin-top:  12px; }
+
+/* ── colour: 5 slots. `color` drives the glow via currentColor. ─────────── */
+.stars i:nth-child(5n+1) { background: #e8fff4; color: #e8fff4; }
+.stars i:nth-child(5n+2) { background: #7dfcb4; color: #7dfcb4; }
+.stars i:nth-child(5n+3) { background: #5fe6ff; color: #5fe6ff; }
+.stars i:nth-child(5n+4) { background: #e9ff5c; color: #e9ff5c; }
+.stars i:nth-child(5n)   { background: #ff8ad1; color: #ff8ad1; }
+
+/* ── depth: 4 slots. STATIC transforms — these never animate. With
+      perspective: 700px the rendered scale is 700 / (700 + |z|), so one 10px
+      base size becomes roughly 2.3 / 3.7 / 5.8 / 8.5 px. The nearest slot also
+      gets a blur, because things close to a lens are the ones out of focus. */
+.stars i:nth-child(4n+1) { transform: translate3d(-50%, -50%, -2400px); }
+.stars i:nth-child(4n+2) { transform: translate3d(-50%, -50%, -1200px); }
+.stars i:nth-child(4n+3) { transform: translate3d(-50%, -50%,  -500px); }
+.stars i:nth-child(4n)   { transform: translate3d(-50%, -50%,  -120px);
+                           filter: blur(1.6px);
+                           animation-name: blink-soft; }
+
+/* ── timing: 9 slots. Blink rate and phase. The negative delays are what make
+      this work — without them all 180 stars would blink in unison. ───────── */
+.stars i:nth-child(9n+1) { animation-duration: 3.4s; animation-delay: -0.7s; }
+.stars i:nth-child(9n+2) { animation-duration: 4.1s; animation-delay: -2.9s; }
+.stars i:nth-child(9n+3) { animation-duration: 6.8s; animation-delay: -5.1s; }
+.stars i:nth-child(9n+4) { animation-duration: 4.7s; animation-delay: -1.3s; }
+.stars i:nth-child(9n+5) { animation-duration: 8.5s; animation-delay: -6.6s; }
+.stars i:nth-child(9n+6) { animation-duration: 5.3s; animation-delay: -3.8s; }
+.stars i:nth-child(9n+7) { animation-duration: 9.7s; animation-delay: -8.2s; }
+.stars i:nth-child(9n+8) { animation-duration: 3.1s; animation-delay: -2.2s; }
+.stars i:nth-child(9n)   { animation-duration: 7.2s; animation-delay: -4.4s; }
+
+/* Blink only — no transform, so this composes with the static depth transform
+   above instead of overwriting it. (Animating `transform` here would silently
+   flatten every star back to z = 0.) */
+@keyframes blink {
+  0%, 100% { opacity: .95; }
+  50%      { opacity: .12; }
+}
+
+/* Near bokeh is dimmer throughout. It needs its own keyframes rather than a
+   plain `opacity: .5` declaration, because an animated property always beats
+   a static one — the declaration would simply be ignored. */
+@keyframes blink-soft {
+  0%, 100% { opacity: .38; }
+  50%      { opacity: .08; }
+}

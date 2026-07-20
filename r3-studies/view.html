@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Round 3 study</title>
+<link rel="stylesheet" href="base.css">
+<script>
+// One parametrised viewer for every isolated pane. index3.html embeds it as
+//     view.html?cloud=a1            -> that cloud, no stars
+//     view.html?cloud=black&star=b1 -> that star field on black, no cloud
+//
+// document.write is used deliberately: it is synchronous, so the star module
+// is guaranteed loaded before the boot script below runs. Appending a <script>
+// element instead would load async and race.
+(function () {
+  var P = new URLSearchParams(location.search);
+  var CLOUDS = ["a1", "a2", "a3", "black"];
+  var STARS = ["b1", "b2", "b3"];
+  var c = CLOUDS.indexOf(P.get("cloud")) >= 0 ? P.get("cloud") : null;
+  var s = STARS.indexOf(P.get("star")) >= 0 ? P.get("star") : null;
+  window.__pick = { cloud: c, star: s };
+
+  if (c === "black") {
+    // Star studies sit on flat black so the technique is judged on what it
+    // DRAWS, with no backdrop contribution. Note that saturation reads higher
+    // on black than it will over the teal ramp — the mixer is where star
+    // colour actually gets judged.
+    document.write('<style>.sky{background:#000!important}</style>');
+  } else if (c) {
+    document.write('<link rel="stylesheet" href="cloud-' + c + '.css">');
+  }
+  if (s) document.write('<scr' + 'ipt src="star-' + s + '.js"><\/scr' + 'ipt>');
+})();
+</script>
+</head>
+<body>
+  <div class="sky">
+    <div class="cloud"></div>
+    <div class="stars"></div>
+  </div>
+  <script>
+    if (window.__pick.star) {
+      window.__stars[window.__pick.star](document.querySelector(".stars"));
+    }
+  </script>
+</body>
+</html>

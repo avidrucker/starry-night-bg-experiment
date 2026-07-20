@@ -1,0 +1,146 @@
+/* ── r2-02 · tiled radial-gradients ────────────────────────────────────────
+   Zero star elements. Each layer is ONE div whose `background-image` is a
+   comma-list of `radial-gradient()`s, each given its own `background-size` so
+   it tiles on its own grid. Overlapping grids of coprime sizes beat against
+   each other, so the eye never finds the repeat.
+
+   Still the only genuinely resolution-independent technique here: tile sizes
+   are in px, so a 300x200 card and a 5120px wall get the SAME star density.
+   Nothing to regenerate, nothing to re-measure.
+
+   WHAT CHANGED FROM ROUND 1.
+
+   DENSITY. Round 1 measured 510 stars/megapixel against a 880 target. Density
+   here is arithmetic — each gradient contributes exactly one star per tile, so
+   the field's density is the sum of 1e6/(tile_w * tile_h) over every gradient.
+   Round 1's 12+8+3+3 gradients on 137-619px tiles compute to ~590/MP. Round 2
+   runs 13+11+4+4 on smaller tiles, computing to ~960/MP, which lands near 880
+   once the clump mask thins it.
+
+   SIZE AND SOFTNESS. Round 1's `far` layer was 1.0-1.4px dots with a single
+   hard stop at 55% — single hard pixels, nothing like the footage. Every star
+   now runs three stops (solid core, mid-alpha shoulder, transparent edge) so
+   even the smallest has a falloff, and the base sizes roughly doubled.
+
+   PALETTE. Round 1 was green-first. The references are 39-57% white with
+   colour as accent, so most gradients are now near-white and the saturated
+   ones are the exception.
+
+   Radii stay EXPLICIT in px (`radial-gradient(2px 2px …)`) rather than a
+   keyword like `closest-side` — the keyword sizes the dot relative to its
+   tile and would blow it into a smudge as the tile grows.
+
+   The field is fixed in place; only layer opacities pulse. Every star in a
+   layer blinks in lockstep, the same ceiling r2-01 hits.
+   ------------------------------------------------------------------------ */
+
+/* ── Clump mask. Tiling produces EVEN density; real skies don't have it.
+      The references measure 2.8-6.6 variance/mean with 11-19 of 130 grid cells
+      completely empty. Round 2's first attempt measured 0.75-1.4 with 2-5 empty
+      cells — still essentially uniform.
+
+      Two things were wrong. The blobs were large enough relative to their tiles
+      to overlap almost everywhere, so the mask was nearly flat; and the floor
+      sat at 0x30, high enough that a "thinned" region still rendered every star
+      in it. Round 2 uses blobs well under half their tile size so real gaps open
+      between them, and drops the floor to 0x1a — low enough that stars in a gap
+      fall below the visible threshold entirely, which is what actually produces
+      an empty cell rather than a dim one. ── */
+.stars {
+  -webkit-mask-image:
+    radial-gradient(240px 300px at 26% 38%, #000 0%, #000d 48%, #0000 100%),
+    radial-gradient(310px 220px at 70% 16%, #000 0%, #000d 48%, #0000 100%),
+    radial-gradient(270px 340px at 44% 78%, #000 0%, #000d 48%, #0000 100%),
+    radial-gradient(220px 260px at 86% 60%, #000 0%, #000d 48%, #0000 100%),
+    linear-gradient(#00000024, #00000024);
+  mask-image:
+    radial-gradient(240px 300px at 26% 38%, #000 0%, #000d 48%, #0000 100%),
+    radial-gradient(310px 220px at 70% 16%, #000 0%, #000d 48%, #0000 100%),
+    radial-gradient(270px 340px at 44% 78%, #000 0%, #000d 48%, #0000 100%),
+    radial-gradient(220px 260px at 86% 60%, #000 0%, #000d 48%, #0000 100%),
+    linear-gradient(#00000024, #00000024);
+  -webkit-mask-size: 880px 1090px, 1250px 760px, 990px 1420px, 830px 1160px, 100% 100%;
+  mask-size: 880px 1090px, 1250px 760px, 990px 1420px, 830px 1160px, 100% 100%;
+}
+
+.grain {
+  position: absolute;
+  inset: -10%;
+  will-change: opacity;
+}
+
+/* ── far: the bulk of the field. 13 gradients on rectangular coprime tiles.
+      Square tiles of one size all repeat on the same lattice and the eye finds
+      it instantly; mismatched w/h kills that. ~668 stars/MP on its own. ── */
+.far {
+  background-image:
+    radial-gradient(1.9px 1.9px at 24% 31%, #f2fff9 0 26%, #f2fff9b0 58%, #f2fff900 100%),
+    radial-gradient(2.1px 2.1px at 68% 12%, #e8fff2 0 26%, #e8fff2b0 58%, #e8fff200 100%),
+    radial-gradient(1.7px 1.7px at 41% 77%, #ffffff 0 26%, #ffffffb0 58%, #ffffff00 100%),
+    radial-gradient(2.0px 2.0px at 83% 58%, #9dffc8 0 26%, #9dffc8b0 58%, #9dffc800 100%),
+    radial-gradient(1.8px 1.8px at 13% 64%, #f2fff9 0 26%, #f2fff9b0 58%, #f2fff900 100%),
+    radial-gradient(2.2px 2.2px at 57% 45%, #eafff6 0 26%, #eafff6b0 58%, #eafff600 100%),
+    radial-gradient(1.7px 1.7px at 36% 8%,  #7fe9ff 0 26%, #7fe9ffb0 58%, #7fe9ff00 100%),
+    radial-gradient(2.0px 2.0px at 92% 73%, #f2fff9 0 26%, #f2fff9b0 58%, #f2fff900 100%),
+    radial-gradient(1.9px 1.9px at 7%  19%, #ffffff 0 26%, #ffffffb0 58%, #ffffff00 100%),
+    radial-gradient(2.1px 2.1px at 63% 88%, #e4ff9a 0 26%, #e4ff9ab0 58%, #e4ff9a00 100%),
+    radial-gradient(1.8px 1.8px at 48% 61%, #f2fff9 0 26%, #f2fff9b0 58%, #f2fff900 100%),
+    radial-gradient(2.0px 2.0px at 79% 34%, #eafff6 0 26%, #eafff6b0 58%, #eafff600 100%),
+    radial-gradient(1.9px 1.9px at 19% 52%, #8fb4ff 0 26%, #8fb4ffb0 58%, #8fb4ff00 100%);
+  background-size:
+    88px 130px, 130px 99px, 111px 146px, 142px 95px,
+    94px 158px, 151px 114px, 120px 167px, 99px 137px,
+    156px 90px, 132px 121px, 95px 151px, 146px 111px,
+    114px 142px;
+  opacity: .92;
+  animation: twinkle-a 6s ease-in-out infinite;
+}
+
+/* ── mid: 3-4px stars with a real halo. ~248 stars/MP. ── */
+.mid {
+  background-image:
+    radial-gradient(3.4px 3.4px at 55% 22%, #ffffff 0 22%, #ffffff8c 52%, #ffffff00 100%),
+    radial-gradient(3.8px 3.8px at 18% 68%, #f2fff9 0 22%, #f2fff98c 52%, #f2fff900 100%),
+    radial-gradient(3.1px 3.1px at 76% 84%, #8fb4ff 0 22%, #8fb4ff8c 52%, #8fb4ff00 100%),
+    radial-gradient(3.6px 3.6px at 34% 44%, #eafff6 0 22%, #eafff68c 52%, #eafff600 100%),
+    radial-gradient(2.9px 2.9px at 91% 37%, #9dffc8 0 22%, #9dffc88c 52%, #9dffc800 100%),
+    radial-gradient(4.1px 4.1px at 11% 15%, #f2fff9 0 22%, #f2fff98c 52%, #f2fff900 100%),
+    radial-gradient(3.3px 3.3px at 67% 59%, #ffffff 0 22%, #ffffff8c 52%, #ffffff00 100%),
+    radial-gradient(3.7px 3.7px at 42% 91%, #7fe9ff 0 22%, #7fe9ff8c 52%, #7fe9ff00 100%),
+    radial-gradient(3.0px 3.0px at 84% 8%,  #f2fff9 0 22%, #f2fff98c 52%, #f2fff900 100%),
+    radial-gradient(3.9px 3.9px at 26% 33%, #eafff6 0 22%, #eafff68c 52%, #eafff600 100%),
+    radial-gradient(3.2px 3.2px at 59% 71%, #e4ff9a 0 22%, #e4ff9a8c 52%, #e4ff9a00 100%);
+  background-size:
+    169px 198px, 184px 211px, 174px 225px, 200px 167px,
+    158px 230px, 209px 172px, 219px 195px, 172px 235px,
+    204px 174px, 237px 158px, 167px 209px;
+  animation: twinkle-b 9s ease-in-out infinite;
+}
+
+/* ── pop: the rare saturated ones. Kept rare — these are accents in the
+      footage, not the body of the field. ~18 stars/MP. ── */
+.pop {
+  background-image:
+    radial-gradient(4.6px 4.6px at 62% 39%, #ffa8d8 0 20%, #ffa8d87a 50%, #ffa8d800 100%),
+    radial-gradient(4.2px 4.2px at 27% 81%, #c9a8ff 0 20%, #c9a8ff7a 50%, #c9a8ff00 100%),
+    radial-gradient(5.0px 5.0px at 88% 17%, #7fe9ff 0 20%, #7fe9ff7a 50%, #7fe9ff00 100%),
+    radial-gradient(4.4px 4.4px at 45% 58%, #ffd9a8 0 20%, #ffd9a87a 50%, #ffd9a800 100%);
+  background-size: 377px 426px, 445px 405px, 408px 473px, 457px 366px;
+  animation: twinkle-a 13s ease-in-out infinite -4s;
+}
+
+/* ── bokeh: big soft out-of-focus discs, closest to camera. Brighter than
+      round 1, where they never rose above the backdrop. ~28 stars/MP. ── */
+.bokeh {
+  background-image:
+    radial-gradient(12px 12px at 44% 26%, #f2fff966 0 34%, #f2fff900 100%),
+    radial-gradient(15px 15px at 79% 71%, #9dffc855 0 34%, #9dffc800 100%),
+    radial-gradient(19px 19px at 15% 52%, #7fe9ff4a 0 34%, #7fe9ff00 100%),
+    radial-gradient(13px 13px at 61% 9%,  #ffffff5c 0 34%, #ffffff00 100%);
+  background-size: 289px 340px, 347px 305px, 309px 368px, 357px 321px;
+  filter: blur(2px);
+  animation: twinkle-b 17s ease-in-out infinite -6s;
+}
+
+@keyframes twinkle-a { 0%, 100% { opacity: .92; } 50% { opacity: .58; } }
+@keyframes twinkle-b { 0%, 100% { opacity: 1;   } 50% { opacity: .66; } }

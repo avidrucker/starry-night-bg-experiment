@@ -1,0 +1,64 @@
+/* ── C3 · a blend of C1 and C2 ──────────────────────────────────────────────
+   The two ports disagree about two separable things at once, so this takes one
+   answer from each rather than splitting the difference on both.
+
+   FROM C2 — the COMPOSITION. The vertical ramp (dark along the top,
+   brightening downward) is the strongest single feature of both reference
+   frames and C1 has nothing like it. The bright swells sit low and central.
+
+   FROM C1 — the GRADE and the COLOUR RANGE. Darker overall, saturate() left
+   in, and crucially the cool blue upper-right and a trace of the violet
+   corner. C2 is more accurate to the measured hue and noticeably duller for
+   it: a single teal across the whole frame. The references are not one colour,
+   and C1's "invented" violet is the only thing in three rounds that gave the
+   bottom-right any life.
+
+   The violet is at roughly a third of C1's strength — enough to register as a
+   colour shift, not enough to read as a magenta bruise.
+   -------------------------------------------------------------------------- */
+
+.sky {
+  --deep:   #010f10;   /* darker than C2's #03191b, closer to C1 */
+  --body:   #05271f;
+  --floor:  #06382b;
+  --cobalt: #0d2b4a;   /* straight from C1 */
+  --violet: #17102b;   /* C1's, muted */
+
+  background-color: var(--deep);
+  background-image: linear-gradient(
+    180deg,
+    var(--deep)   0%,
+    #031b18      38%,
+    var(--body)  68%,
+    var(--floor) 88%,
+    #063328    100%
+  );
+}
+
+.cloud {
+  position: absolute;
+  inset: -14%;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    /* C2's two low central swells, deepened toward C1's palette */
+    radial-gradient(58% 40% at 34% 70%, #12513dd9 0%, transparent 70%),
+    radial-gradient(46% 34% at 79% 62%, #0d4634bf 0%, transparent 72%),
+    /* C1's cool patch, kept where C2 also has one */
+    radial-gradient(54% 40% at 76% 22%, var(--cobalt) 0%, transparent 75%),
+    /* C1's violet, muted and pushed further into the corner */
+    radial-gradient(40% 30% at 90% 86%, var(--violet) 0%, transparent 70%),
+    radial-gradient(42% 32% at 14% 30%, #05292199 0%, transparent 72%);
+  filter: blur(28px) saturate(1.12);
+}
+
+/* Vignette between the two: stronger than C2's, and centred low like C2's
+   rather than high like C1's, so it works with the ramp instead of against it. */
+.sky::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  background: radial-gradient(122% 92% at 50% 52%, transparent 50%, #01100d94 100%);
+}

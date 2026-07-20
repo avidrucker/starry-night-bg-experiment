@@ -1,0 +1,88 @@
+/* ── Shared nebula backdrop · ROUND 2 ──────────────────────────────────────
+   Regraded against the source footage. Round 1's backdrop (shared/nebula.css)
+   sat at luminance median ~32 with a ~40 spread; the references measure ~44-49
+   with a ~50 spread on a coarse grid. It was also more saturated than the
+   footage (0.97 vs 0.85) — almost pure green, because the red channel was
+   pinned near zero. The hue was never the problem.
+
+   Three structural corrections, all read off a 7x9 sample grid of both
+   reference frames:
+
+   1. VERTICAL RAMP IS THE DOMINANT FEATURE. Both videos are darkest along the
+      top edge (~#042021) and brighten steadily downward (~#084335). Round 1
+      had no vertical structure at all — just blobs on flat black.
+   2. THE BRIGHT SWELL IS LOW AND CENTRAL, not bottom-left. Video A peaks at
+      #1e5a48 around 20%/50%, video B at #1b5542 around 85%/60%. Two swells,
+      both in the lower half.
+   3. NO VIOLET. Round 1 invented a dark magenta bottom-right corner that
+      appears in neither reference. Deleted. The only cool note in the footage
+      is a blue-teal patch upper-right (#0c2d36 / #14423c), which is retained.
+
+   NOTHING HERE ANIMATES. Round 1 drifted this layer slowly; that was never
+   asked for. The sky is completely still — only the stars blink.
+
+   Fully size-independent: every gradient is sized in %, so the same CSS fills
+   a 200x100 card or a 4K wall.
+   ------------------------------------------------------------------------ */
+
+:root {
+  --deep:   #03191b;   /* top edge, darkest                    */
+  --body:   #073930;   /* the general mid-field                */
+  --floor:  #084234;   /* bottom edge, brightest of the ramp   */
+  --swellA: #1a5745;   /* primary bright swell, lower-left     */
+  --swellB: #14503f;   /* secondary swell, lower-right         */
+  --cool:   #0d3a4a;   /* blue-teal patch, upper-right         */
+}
+
+.sky {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;              /* keep blend modes inside the box */
+
+  /* The vertical ramp. This carries most of the tonal range on its own. */
+  background-image: linear-gradient(
+    180deg,
+    var(--deep)  0%,
+    #052a26     38%,
+    var(--body) 68%,
+    var(--floor) 88%,
+    #073d33    100%
+  );
+  background-color: var(--deep);
+}
+
+/* Cloud layer — the swells that break up the ramp. Static. The bleed past the
+   edges keeps the blur from revealing a hard boundary. */
+.sky::before {
+  content: "";
+  position: absolute;
+  inset: -12%;
+  z-index: 0;
+  background:
+    radial-gradient(58% 40% at 34% 70%, #1a5745cc 0%, transparent 70%),
+    radial-gradient(46% 34% at 79% 62%, #14503fb3 0%, transparent 72%),
+    radial-gradient(52% 40% at 74% 24%, #0d3a4a99 0%, transparent 75%),
+    radial-gradient(42% 32% at 14% 30%, #06302999 0%, transparent 72%);
+  filter: blur(30px);
+  /* No saturate() this round — round 1's saturate(1.15) is a large part of why
+     the backdrop measured 0.97 saturation against the reference's 0.85. */
+}
+
+/* Vignette. Much weaker than round 1: the references do darken at the edges,
+   but the bottom-right corner of video B is actually one of its brighter
+   regions, so a strong vignette fights the vertical ramp. */
+.sky::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  background: radial-gradient(125% 95% at 50% 55%, transparent 55%, #02120f88 100%);
+}
+
+/* Star layers live between the two pseudo-elements. */
+.stars { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .stars, .stars * { animation: none !important; }
+}

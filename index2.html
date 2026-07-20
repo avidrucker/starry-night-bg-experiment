@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Starry night — round 2, six techniques vs. the source</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 22px;
+    background: #060b0a;
+    color: #d6f5e6;
+    font: 14px/1.5 ui-sans-serif, system-ui, sans-serif;
+  }
+  h1 { font-size: 19px; margin: 0 0 4px; font-weight: 600; }
+  p.lede { margin: 0 0 6px; color: #7ba695; max-width: 70ch; }
+  p.lede + p.lede { margin-bottom: 20px; }
+  a { color: #7fe9ff; }
+
+  h2 {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: .09em;
+    text-transform: uppercase;
+    color: #5d8a7a;
+    margin: 26px 0 12px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid #16261f;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+    gap: 16px;
+    align-items: start;
+  }
+
+  /* Each pane is independently resizable — drag the bottom-right corner.
+     That IS the test: every technique has to hold up at any aspect ratio. */
+  figure {
+    margin: 0;
+    resize: both;
+    overflow: hidden;
+    min-width: 180px;
+    min-height: 160px;
+    height: 300px;
+    border: 1px solid #1a2a24;
+    border-radius: 10px;
+    background: #01090a;
+  }
+  figure.ref { border-color: #2f4a3c; }
+  iframe, figure img {
+    display: block;
+    width: 100%;
+    height: calc(100% - 26px);
+    border: 0;
+    object-fit: cover;
+    object-position: center;
+  }
+  figcaption {
+    height: 26px;
+    padding: 4px 9px;
+    color: #86b7a2;
+    font-size: 12px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    background: #0a1512;
+  }
+  figure.ref figcaption { background: #10241b; color: #a8dcc4; }
+  figcaption b { color: #d6f5e6; font-weight: 600; }
+</style>
+</head>
+<body>
+  <h1>Starry night background — round 2</h1>
+  <p class="lede">
+    Six CSS-only techniques on one regraded backdrop (<code>shared/nebula2.css</code>),
+    shown next to the source material so parity is judgeable by eye rather than
+    only from the measurements. <b>Drag the bottom-right corner of any pane to
+    resize it</b> — the brief was "any arbitrary size", and the panes that hold
+    their density are not the same ones that hold their look.
+  </p>
+  <p class="lede">
+    Round 1 is still intact at <a href="index.html">index.html</a> for
+    before/after comparison; it uses the old darker backdrop, unchanged.
+  </p>
+
+  <h2>Source material</h2>
+  <div class="grid">
+    <figure class="ref">
+      <img src="ref/refA.png" alt="Reference frame from source video A">
+      <figcaption><b>Reference A</b> — 879 stars/MP, 4.7px median, clumping 2.82</figcaption>
+    </figure>
+    <figure class="ref">
+      <img src="ref/refB.png" alt="Reference frame from source video B">
+      <figcaption><b>Reference B</b> — 1888 stars/MP, 3.2px median, clumping 6.56</figcaption>
+    </figure>
+  </div>
+  <p class="lede" style="margin-top:10px">
+    Still frames pulled from the two screen recordings. They are stills, so they
+    show grade, density and size distribution faithfully — but not the twinkle,
+    which is the one thing you have to open a demo to judge.
+  </p>
+
+  <h2>Round 2 — six techniques</h2>
+  <div class="grid">
+    <figure>
+      <iframe src="r2-01-box-shadow/index.html" title="box-shadow starfield"></iframe>
+      <figcaption><b>r2-01 · box-shadow</b> — 1772 stars in one shadow list per layer</figcaption>
+    </figure>
+    <figure>
+      <iframe src="r2-02-tiled-gradients/index.html" title="tiled radial-gradients"></iframe>
+      <figcaption><b>r2-02 · tiled gradients</b> — zero star elements, coprime tiles</figcaption>
+    </figure>
+    <figure>
+      <iframe src="r2-03-dom-particles/index.html" title="DOM particles"></iframe>
+      <figcaption><b>r2-03 · DOM particles</b> — 680 elements, per-particle custom props</figcaption>
+    </figure>
+    <figure>
+      <iframe src="r2-04-svg-noise/index.html" title="SVG feTurbulence, three passes"></iframe>
+      <figcaption><b>r2-04 · SVG noise ×3</b> — derived from noise, one pass per size band</figcaption>
+    </figure>
+    <figure>
+      <iframe src="r2-05-property-field/index.html" title="@property field"></iframe>
+      <figcaption><b>r2-05 · @property field</b> — ONE element, 96 independent blinks</figcaption>
+    </figure>
+    <figure>
+      <iframe src="r2-06-blend-fields/index.html" title="layered blend-mode fields"></iframe>
+      <figcaption><b>r2-06 · blend fields</b> — six screen-blended layers, emergent variety</figcaption>
+    </figure>
+  </div>
+
+  <h2>What to look for</h2>
+  <p class="lede">
+    <b>r2-05 is the one to look at first.</b> It is a single div, and every one
+    of its 96 stars blinks on its own clock — a thing only r2-03 could do in
+    round 1, and only by spending an element per star.
+  </p>
+  <p class="lede">
+    <b>Clumping still separates the two families.</b> r2-01 and r2-03 place stars
+    from a generator, so they can genuinely cluster (3.45 and 3.95 variance/mean,
+    against the references' 2.82 and 6.56). The tiled techniques take positions
+    from a lattice and can only modulate brightness regionally, which tops out
+    around 1.5–2.5. That gap is structural, not a tuning miss.
+  </p>
+  <p class="lede">
+    <b>Resize before judging.</b> r2-03 and r2-01 thin out as the pane grows;
+    r2-02, r2-04, r2-05 and r2-06 hold density at any size.
+  </p>
+</body>
+</html>

@@ -1,0 +1,63 @@
+/* ── r2-03 · DOM particles + custom properties ─────────────────────────────
+   825 real elements. Each <i> carries its whole identity as inline custom
+   properties (--x --y --s --b --a --c --tw --d); this stylesheet contains
+   exactly ONE rule that reads them.
+
+   That's the payoff: per-particle randomness (colour, size, blur, twinkle
+   rate, negative delay so nothing starts in sync) with no per-particle CSS and
+   no JavaScript at runtime. Positions are in %, so the field reflows to any
+   container — though density thins as the box grows, since the count is fixed.
+   Scaling count to area needs JS, which this project doesn't use, so the
+   generator is tuned for the gallery's default pane and that's the honest
+   limit of the technique.
+
+   The <i> is a pure position carriage and never animates. All motion is the
+   ::before blinking in place, each on its own clock (--tw) with its own
+   negative delay (--d), so no two stars are ever in phase.
+
+   Round 1 called this the closest of the five, and its size distribution
+   already matched the reference almost exactly (3.7 ratio vs 3.8). What was
+   wrong was density (554/MP vs 880) and palette (too green) — both fixed in
+   the generator, not here. The only change in this file is a softer halo.
+
+   Cost: 825 composited layers. Comfortably the heaviest technique here, and
+   r2-05 exists specifically to ask whether that cost is necessary.
+   ------------------------------------------------------------------------ */
+
+.stars i {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: var(--s);
+  height: var(--s);
+  margin: calc(var(--s) / -2) 0 0 calc(var(--s) / -2);  /* centre on (x, y) */
+}
+
+.stars i::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: var(--c);
+  opacity: var(--a);
+  will-change: transform, opacity;
+  animation: twinkle var(--tw) ease-in-out var(--d) infinite;
+}
+
+/* Even the smallest stars get a faint halo now. In round 1 only the `m` band
+   had one, so the 62% of particles in the `s` band rendered as hard-edged
+   circles — the single biggest reason the field read as pixels rather than as
+   the footage's soft discs. */
+.stars i.s::before { box-shadow: 0 0 calc(var(--s) * 1.4) var(--c); }
+.stars i.m::before { box-shadow: 0 0 calc(var(--s) * 2.2) calc(var(--s) / 3) var(--c); }
+.stars i.b         { filter: blur(var(--b)); }
+.stars i.b::before { box-shadow: 0 0 var(--s) var(--c); }
+
+/* Twinkle scales as well as fades — a star that only fades reads as a dimmer;
+   one that also shrinks reads as atmospheric scintillation. Round 1 shrank to
+   0.6 and dimmed to 25%; both eased slightly, because at this density a hard
+   collapse across 825 particles reads as the whole field flickering. */
+@keyframes twinkle {
+  0%, 100% { opacity: var(--a);              transform: scale(1); }
+  50%      { opacity: calc(var(--a) * 0.32); transform: scale(0.68); }
+}

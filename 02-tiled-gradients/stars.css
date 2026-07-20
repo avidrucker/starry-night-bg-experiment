@@ -1,0 +1,113 @@
+/* ── 02 · tiled radial-gradients ───────────────────────────────────────────
+   Zero star elements. Each layer is ONE div whose `background-image` is a
+   comma-list of `radial-gradient()`s, each given its own `background-size`
+   so it tiles on its own grid. Overlapping grids of coprime sizes (137, 199,
+   163…) beat against each other, so the eye never finds the repeat.
+
+   This is the only technique here that is genuinely resolution-independent:
+   tile sizes are in px, so a 300x200 card and a 5120px wall get the SAME
+   star density. Nothing to regenerate, nothing to re-measure.
+
+   Each gradient uses an EXPLICIT px radius (`radial-gradient(1.2px 1.2px …)`)
+   rather than a keyword like `closest-side` — the keyword would size the dot
+   relative to its tile and blow it up into a smudge.
+
+   The field is fixed in place — no `background-position` animation. Only the
+   layer opacities pulse. That means every star in a layer blinks in lockstep,
+   which is the same ceiling 01 hits; the four layers running at mutually prime
+   rates is all that breaks it up.
+   ------------------------------------------------------------------------ */
+
+/* Tiling's giveaway is EVEN density — real skies are clumpy. Fix it with a
+   second, much larger set of soft gradients used as a MASK over the whole
+   field: where the mask is dim, stars thin out. Multiple mask layers add
+   together by default, and the flat last layer is a floor so no region ever
+   goes fully empty. Big tiles (≈1000px) keep the clump pattern itself from
+   reading as a grid. */
+.stars {
+  -webkit-mask-image:
+    radial-gradient(closest-side at 28% 42%, #000 0%, #0000 100%),
+    radial-gradient(closest-side at 72% 18%, #000 0%, #0000 100%),
+    radial-gradient(closest-side at 45% 80%, #000 0%, #0000 100%),
+    linear-gradient(#00000066, #00000066);
+  mask-image:
+    radial-gradient(closest-side at 28% 42%, #000 0%, #0000 100%),
+    radial-gradient(closest-side at 72% 18%, #000 0%, #0000 100%),
+    radial-gradient(closest-side at 45% 80%, #000 0%, #0000 100%),
+    linear-gradient(#00000066, #00000066);
+  -webkit-mask-size: 920px 1130px, 1310px 780px, 1030px 1490px, 100% 100%;
+  mask-size: 920px 1130px, 1310px 780px, 1030px 1490px, 100% 100%;
+}
+
+.grain {
+  position: absolute;
+  inset: -10%;                 /* bleed so the drift never exposes an edge */
+  will-change: opacity;
+}
+
+/* ── far: dense 1px pinpricks, barely moving ──
+   Tiles are RECTANGULAR (137x181, not 137x137) and pairwise coprime. Square
+   tiles of the same size all repeat on the same lattice and the eye picks the
+   grid out immediately; mismatched w/h kills that. */
+.far {
+  background-image:
+    radial-gradient(1.1px 1.1px at 24% 31%, #e8fff4 0 55%, #e8fff400 100%),
+    radial-gradient(1.3px 1.3px at 68% 12%, #7dfcb4 0 55%, #7dfcb400 100%),
+    radial-gradient(1.0px 1.0px at 41% 77%, #5fe6ff 0 55%, #5fe6ff00 100%),
+    radial-gradient(1.2px 1.2px at 83% 58%, #c9f53a 0 55%, #c9f53a00 100%),
+    radial-gradient(1.1px 1.1px at 13% 64%, #54e08a 0 55%, #54e08a00 100%),
+    radial-gradient(1.4px 1.4px at 57% 45%, #7dfcb4 0 55%, #7dfcb400 100%),
+    radial-gradient(1.0px 1.0px at 36% 8%,  #e8fff4 0 55%, #e8fff400 100%),
+    radial-gradient(1.2px 1.2px at 92% 73%, #54e08a 0 55%, #54e08a00 100%),
+    radial-gradient(1.1px 1.1px at 7%  19%, #c9f53a 0 55%, #c9f53a00 100%),
+    radial-gradient(1.3px 1.3px at 63% 88%, #7dfcb4 0 55%, #7dfcb400 100%),
+    radial-gradient(1.0px 1.0px at 48% 61%, #5fe6ff 0 55%, #5fe6ff00 100%),
+    radial-gradient(1.2px 1.2px at 79% 34%, #e8fff4 0 55%, #e8fff400 100%);
+  background-size:
+    137px 181px, 199px 151px, 163px 229px, 271px 193px,
+    181px 137px, 149px 223px, 211px 167px, 127px 191px,
+    233px 139px, 157px 241px, 173px 131px, 191px 209px;
+  opacity: .9;
+  animation: twinkle-a 6s ease-in-out infinite;
+}
+
+/* ── mid: 2px stars with a visible halo ── */
+.mid {
+  background-image:
+    radial-gradient(2.2px 2.2px at 55% 22%, #e8fff4 0 30%, #e8fff466 60%, #e8fff400 100%),
+    radial-gradient(2.6px 2.6px at 18% 68%, #7dfcb4 0 30%, #7dfcb466 60%, #7dfcb400 100%),
+    radial-gradient(2.0px 2.0px at 76% 84%, #3aa8ff 0 30%, #3aa8ff66 60%, #3aa8ff00 100%),
+    radial-gradient(2.4px 2.4px at 34% 44%, #e9ff5c 0 30%, #e9ff5c66 60%, #e9ff5c00 100%),
+    radial-gradient(1.8px 1.8px at 91% 37%, #54e08a 0 30%, #54e08a66 60%, #54e08a00 100%),
+    radial-gradient(2.8px 2.8px at 11% 15%, #7dfcb4 0 30%, #7dfcb466 60%, #7dfcb400 100%),
+    radial-gradient(2.1px 2.1px at 67% 59%, #e8fff4 0 30%, #e8fff466 60%, #e8fff400 100%),
+    radial-gradient(2.5px 2.5px at 42% 91%, #5fe6ff 0 30%, #5fe6ff66 60%, #5fe6ff00 100%);
+  background-size:
+    233px 197px, 317px 251px, 277px 353px, 379px 283px,
+    293px 331px, 257px 389px, 311px 227px, 347px 269px;
+  animation: twinkle-b 9s ease-in-out infinite;
+}
+
+/* ── pop: the rare saturated ones (pink / violet) from the footage ── */
+.pop {
+  background-image:
+    radial-gradient(3.2px 3.2px at 62% 39%, #ff8ad1 0 28%, #ff8ad155 62%, #ff8ad100 100%),
+    radial-gradient(2.8px 2.8px at 27% 81%, #c98cff 0 28%, #c98cff55 62%, #c98cff00 100%),
+    radial-gradient(3.6px 3.6px at 88% 17%, #5fe6ff 0 28%, #5fe6ff55 62%, #5fe6ff00 100%);
+  background-size: 521px 487px, 613px 571px, 467px 619px;
+  animation: twinkle-a 13s ease-in-out infinite -4s;
+}
+
+/* ── bokeh: big soft out-of-focus discs, closest to camera ── */
+.bokeh {
+  background-image:
+    radial-gradient(11px 11px at 44% 26%, #7dfcb444 0 40%, #7dfcb400 100%),
+    radial-gradient(14px 14px at 79% 71%, #5fe6ff38 0 40%, #5fe6ff00 100%),
+    radial-gradient(18px 18px at 15% 52%, #e9ff5c2e 0 40%, #e9ff5c00 100%);
+  background-size: 340px 421px, 430px 379px, 560px 647px;
+  filter: blur(2px);
+  animation: twinkle-b 17s ease-in-out infinite -6s;
+}
+
+@keyframes twinkle-a { 0%, 100% { opacity: .9; } 50% { opacity: .5; } }
+@keyframes twinkle-b { 0%, 100% { opacity: 1;  } 50% { opacity: .6; } }

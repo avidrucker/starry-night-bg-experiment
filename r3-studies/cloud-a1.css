@@ -1,0 +1,36 @@
+/* ── A1 · multi-octave feTurbulence, tinted and composited over the ramp ────
+   The primary candidate. See noise-a1.svg for why five octaves is the whole
+   idea; this file is only the mounting.
+
+   background-size: cover rather than a fixed size, so the noise keeps its
+   aspect ratio and the fine octaves stay physically small. Sizing it 100% 100%
+   would stretch the finest octave into visible streaks on wide panes.
+
+   The second layer is a very soft low-frequency swell in plain CSS. Turbulence
+   is good at texture and bad at deliberate composition — it has no idea the
+   bright region is supposed to sit low and central — so the large-scale shape
+   is still placed by hand and only the texture comes from noise. */
+
+/* NOTE ON THE FINE-GRAIN EXPERIMENT, which is deliberately not here.
+   A high-frequency second noise layer (noise-fine.svg) was added to chase
+   Finding 1's "sd should rise as the sample block shrinks". Painted normally
+   it flattened everything (128px sd 12.7 -> 8.8); blended with `overlay` it
+   restored the coarse end but added almost nothing fine (8px sd 11.3) while
+   halving local contrast.
+   The target was the problem. The reference frames contain STARS, and at an
+   8px block a star is most of the block — so a large share of the references'
+   fine-scale sd is the star field, not the cloud. Measuring a starless cloud
+   against it can only ever look like a deficit. Judge clouds against the
+   references only with a star layer composited on. */
+
+.cloud {
+  background-image:
+    url("noise-a1.svg"),
+    radial-gradient(62% 44% at 38% 72%, #1a574599 0%, transparent 72%),
+    radial-gradient(48% 36% at 78% 64%, #14503f80 0%, transparent 74%),
+    radial-gradient(54% 42% at 74% 22%, #0d3a4a66 0%, transparent 76%);
+  background-size: cover, auto, auto, auto;
+  background-position: center, center, center, center;
+  background-repeat: no-repeat;
+  opacity: 0.92;
+}
