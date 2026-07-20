@@ -1,0 +1,29 @@
+/* ── C2 tiled · the round-2 grade, made infinite ────────────────────────────
+   Palette from r4-studies/cloud-c2.css: lighter, less saturated, no violet.
+   Tile sizes are a different set of coprime primes from C1's, so switching
+   backdrop changes the cloud layout as well as its colour — otherwise the two
+   read as the same picture in two tints. */
+
+.sky { background-color: #03191b; }
+
+.cloud {
+  background-image:
+    radial-gradient(58% 42% at 50% 50%, #1a5745cc 0%, transparent 70%),
+    radial-gradient(50% 38% at 50% 50%, #14503fb3 0%, transparent 72%),
+    radial-gradient(56% 44% at 50% 50%, #0d3a4a99 0%, transparent 75%),
+    radial-gradient(48% 36% at 50% 50%, #06302999 0%, transparent 72%),
+    repeating-linear-gradient(
+      180deg,
+      #03191b      0px,
+      #073930   1210px,
+      #084234   1810px,
+      #073930   2330px,
+      #03191b   2801px
+    );
+  background-size:
+    953px 811px,
+    1213px 1049px,
+    1597px 1361px,
+    709px 941px,
+    100% 2801px;
+}

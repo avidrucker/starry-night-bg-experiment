@@ -1,0 +1,79 @@
+/* ── Round 5 · infinite field scaffold ──────────────────────────────────────
+   Rounds 1-4 all drew ONE FRAME. Every gradient was sized in %, every star was
+   positioned in %, and the whole composition was stapled to the viewport — so
+   resizing restretched the same sky instead of revealing more of it.
+
+   Round 5 inverts that. There is a WORLD, measured in absolute pixels, and the
+   viewport is a hole you look through at it. Nothing is sized in % any more.
+   Resize the window and you see more world; the stars already on screen do not
+   move by a single pixel, because their coordinates never depended on the
+   window in the first place.
+
+   WHAT THIS COSTS. A vertical ramp — dark at the top, bright at the bottom —
+   only means something when there is a top and a bottom. In an infinite field
+   it can only be a repeating band, so the ramp here is a long symmetric cycle
+   (~2600px up, then back down) with no seam. The vignette is gone entirely:
+   a vignette is anchored to the viewport by definition, so it would slide over
+   the stars as you scrolled, which is the exact effect this round exists to
+   remove.
+
+   BROWSER ZOOM NOW DOES THE RIGHT THING FOR FREE. Zoom out and a CSS pixel
+   gets physically smaller, so the stars shrink AND more world fits on screen —
+   they get smaller and more tightly packed, rather than each one being
+   individually redrawn. That falls out of pinning everything to px; there is
+   no zoom code anywhere.
+   -------------------------------------------------------------------------- */
+
+* { box-sizing: border-box; }
+
+html { background: #01090a; }
+
+/* Tiles are built one MARGIN past the right edge on purpose, so a star just
+   off-screen is already drawn when a resize brings it into view. That overhang
+   would otherwise create a horizontal scrollbar — and the reserved scrollbar
+   track showed up as a black strip along the bottom of the field. */
+html, body { overflow-x: hidden; }
+
+body {
+  margin: 0;
+  color: #d6f5e6;
+  font: 16px/1.7 ui-sans-serif, system-ui, sans-serif;
+}
+
+/* The world. Absolutely positioned, full document width, and grown from JS as
+   you approach the bottom — that is what makes the scroll infinite. */
+#world {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.cloud {
+  position: absolute;
+  inset: 0;
+  /* Every layer repeats on a px tile. No % anywhere, or it would rescale. */
+  background-repeat: repeat;
+  background-attachment: scroll;
+}
+
+.stars {
+  position: absolute;
+  inset: 0;
+}
+
+/* One element per TILE, not per star — each tile paints its ~150 stars as a
+   stack of radial-gradients in a single background-image. At the densities
+   this lab reaches (up to ~3200 stars/megapixel over a large window, which is
+   comfortably five figures of stars on screen) one div per star would put tens
+   of thousands of nodes in the document. One div per tile keeps it to dozens.
+
+   Tiles are drawn LARGER than their cell and offset back by --pad, so a star
+   sitting on a cell boundary can spill past it instead of being clipped into a
+   visible seam. The overlap is transparent everywhere a star isn't. */
+.tile {
+  position: absolute;
+  pointer-events: none;
+}

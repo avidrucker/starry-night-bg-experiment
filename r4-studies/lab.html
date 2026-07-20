@@ -196,17 +196,22 @@ function render() {
   el.addEventListener("input", render);
 });
 
-document.querySelectorAll("[data-bg]").forEach(function (b) {
-  b.addEventListener("click", function () {
-    var want = b.dataset.bg;
-    document.querySelectorAll("link[data-cloud]").forEach(function (l) {
-      l.disabled = l.dataset.cloud !== want;
-    });
-    document.querySelectorAll("[data-bg]").forEach(function (o) {
-      o.setAttribute("aria-pressed", String(o.dataset.bg === want));
-    });
+/* The `disabled` ATTRIBUTE on a <link> is not reliably applied at parse time —
+   all three sheets load and the last one wins, so the lab came up in C3's
+   grade with C2's button lit. Only the `disabled` PROPERTY is dependable. */
+function applyBg(want) {
+  document.querySelectorAll("link[data-cloud]").forEach(function (l) {
+    l.disabled = l.dataset.cloud !== want;
   });
+  document.querySelectorAll("[data-bg]").forEach(function (o) {
+    o.setAttribute("aria-pressed", String(o.dataset.bg === want));
+  });
+}
+
+document.querySelectorAll("[data-bg]").forEach(function (b) {
+  b.addEventListener("click", function () { applyBg(b.dataset.bg); });
 });
+applyBg("c2");
 
 document.getElementById("reset").addEventListener("click", function () {
   sCount.value = sCluster.value = sSize.value = 3;

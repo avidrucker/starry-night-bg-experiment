@@ -1,0 +1,374 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Starry night — round 5, infinite field</title>
+<link rel="stylesheet" href="r5-studies/base5.css">
+<link rel="stylesheet" href="r5-studies/cloud-c1.css" data-cloud="c1" disabled>
+<link rel="stylesheet" href="r5-studies/cloud-c2.css" data-cloud="c2">
+<link rel="stylesheet" href="r5-studies/cloud-c3.css" data-cloud="c3" disabled>
+<script src="r5-studies/stars-infinite.js"></script>
+<style>
+  .hotspot {
+    position: fixed;
+    z-index: 21;
+    top: 0;
+    left: 0;
+    width: 108px;
+    height: 108px;
+  }
+  .hotspot::after {
+    content: "controls";
+    position: absolute;
+    top: 14px;
+    left: 16px;
+    padding: 5px 10px;
+    border-radius: 7px;
+    background: #04100ecc;
+    border: 1px solid #1d3a2e;
+    color: #7ba695;
+    font: 12px ui-sans-serif, system-ui, sans-serif;
+    white-space: nowrap;
+    opacity: 0;
+    transition: opacity .18s;
+    pointer-events: none;
+  }
+  .hotspot:hover::after { opacity: 1; }
+  body.open .hotspot { pointer-events: none; }
+  body.open .hotspot::after { opacity: 0; }
+
+  .panel {
+    position: fixed;
+    z-index: 22;
+    top: 14px;
+    left: 14px;
+    width: 310px;
+    padding: 14px 16px 16px;
+    border-radius: 12px;
+    background: #04100ee6;
+    border: 1px solid #1d3a2e;
+    backdrop-filter: blur(10px);
+    font: 13px/1.45 ui-sans-serif, system-ui, sans-serif;
+    opacity: 0;
+    visibility: hidden;
+    transform: translate(-8px, -8px) scale(.98);
+    transition: opacity .18s, transform .18s, visibility .18s;
+  }
+  body.open .panel { opacity: 1; visibility: visible; transform: none; }
+
+  .panel h2 {
+    margin: 0 0 10px;
+    font-size: 11px;
+    letter-spacing: .09em;
+    text-transform: uppercase;
+    color: #5d8a7a;
+  }
+  .close {
+    position: absolute;
+    top: 9px; right: 9px;
+    width: 24px; height: 24px;
+    cursor: pointer;
+    border-radius: 6px;
+    border: 1px solid #2a5344;
+    background: transparent;
+    color: #7ba695;
+    font: 13px/1 ui-sans-serif, system-ui, sans-serif;
+  }
+  .close:hover { background: #17402f; color: #eafff5; }
+
+  .row { margin-bottom: 13px; }
+  .row label {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 5px;
+  }
+  .row label b { font-weight: 600; }
+  .row label span { color: #7fe9ff; font-size: 12px; }
+  input[type=range] { width: 100%; accent-color: #2f9e78; margin: 0; }
+  .ticks {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 2px;
+    color: #4d7565;
+    font-size: 10px;
+  }
+  .ticks i { font-style: normal; }
+
+  .bgrow { display: flex; gap: 6px; margin-bottom: 14px; }
+  .bgrow button {
+    flex: 1;
+    cursor: pointer;
+    padding: 7px 4px;
+    border-radius: 7px;
+    border: 1px solid #2a5344;
+    background: #0c2119;
+    color: #a9cfbf;
+    font: 12px ui-sans-serif, system-ui, sans-serif;
+  }
+  .bgrow button[aria-pressed=true] {
+    background: #17402f; border-color: #4d9a7c; color: #eafff5;
+  }
+
+  .check {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 14px;
+    padding-top: 13px;
+    border-top: 1px solid #1a3128;
+    cursor: pointer;
+  }
+  .check input { accent-color: #2f9e78; width: 15px; height: 15px; }
+  .live {
+    margin-top: 10px;
+    color: #4d7565;
+    font-size: 11px;
+    line-height: 1.5;
+  }
+
+  /* Readable content over the field. Deliberately narrow and translucent —
+     the point is to prove the sky scrolls correctly underneath it. */
+  main {
+    position: relative;
+    z-index: 5;
+    max-width: 62ch;
+    margin: 0 auto;
+    padding: 90px 26px 140px;
+    display: none;
+  }
+  body.text main { display: block; }
+  main h1 { font-size: 26px; margin: 0 0 6px; font-weight: 600; }
+  main p.sub { margin: 0 0 34px; color: #8fbfa9; }
+  main p {
+    margin: 0 0 22px;
+    text-shadow: 0 1px 14px rgba(1, 12, 10, .95), 0 0 3px rgba(1, 12, 10, .9);
+  }
+  main code { color: #7fe9ff; font-size: .92em; }
+  main a { color: #7fe9ff; }
+</style>
+</head>
+<body class="open">
+  <!-- class="sky" as well as id="world": each cloud stylesheet puts its base
+       colour on .sky, and without the class that rule has no target — the
+       gradients cover most of the field, so a missing base reads as slightly
+       wrong rather than obviously broken. -->
+  <div id="world" class="sky">
+    <div class="cloud"></div>
+    <div class="stars" id="stars"></div>
+  </div>
+
+  <main>
+    <h1>Scroll.</h1>
+    <p class="sub">The stars do not move. There are simply more of them.</p>
+
+    <p>
+      Every earlier round in this project drew one frame. Gradients were sized
+      in percentages, stars were positioned in percentages, and the entire
+      composition was stapled to the edges of the window. Resizing did not
+      reveal more sky — it restretched the same sky, dragging every star to a
+      new place and squashing each one into a slightly different ellipse.
+    </p>
+    <p>
+      This round inverts the relationship. There is a world, measured in
+      absolute pixels, and the window is a hole you look through at it. Widen
+      the window and you see more world. The stars already on screen do not
+      shift, because their coordinates never referred to the window in the
+      first place. Density is now the thing you set, and the number of stars on
+      screen is a consequence of how much window you have — which is the right
+      way round, since <em>crowding</em> is what you can actually see.
+    </p>
+    <p>
+      An infinite field cannot be a list. If it were, scrolling far enough
+      would run off the end of it, and remembering every star you had passed
+      would grow the page without bound. Instead a star's existence, position,
+      size and colour are a pure function of where it is: the field is divided
+      into tiles, each tile seeds a small generator with a hash of its own
+      coordinates, and that generator produces exactly the same stars every
+      time it is asked. Tiles outside the viewport are thrown away and rebuilt
+      identically when you come back. Nothing is stored, so nothing can drift.
+    </p>
+    <p>
+      Two things had to be given up. A vertical ramp — dark along the top,
+      brightening toward the bottom — only means something when there is a top
+      and a bottom, so here it becomes a long symmetric cycle, rising and
+      falling over roughly 2700 pixels with no visible seam where it repeats.
+      The vignette is gone entirely. A vignette is anchored to the viewport by
+      definition, so it would have slid across the stars as you scrolled: the
+      precise effect this round exists to eliminate.
+    </p>
+    <p>
+      Try zooming the browser out. The stars get smaller <em>and</em> more
+      tightly packed, because a CSS pixel is now physically smaller and more
+      world fits on screen. There is no zoom handling anywhere in the code —
+      that behaviour falls out of pinning everything to pixels, which is a good
+      sign the coordinate system is the honest one.
+    </p>
+    <p>
+      The cloud layer tiles too, on four pairwise-coprime prime-sized tiles. A
+      single repeating tile announces itself as wallpaper almost immediately;
+      four coprime tiles only realign after their least common multiple, which
+      is several million pixels away. It is the same trick the round-2 star
+      fields used to hide their lattice, turned on the background instead.
+    </p>
+    <p>
+      Keep scrolling as long as you like. The page grows as you approach the
+      bottom of it.
+    </p>
+  </main>
+
+  <div class="hotspot" id="hotspot"></div>
+
+  <div class="panel" id="panel">
+    <button class="close" type="button" id="close" title="Hide controls" aria-label="Hide controls">✕</button>
+
+    <h2>Background</h2>
+    <div class="bgrow">
+      <button type="button" data-bg="c1" aria-pressed="false">C1 · rd 1</button>
+      <button type="button" data-bg="c2" aria-pressed="true">C2 · rd 2</button>
+      <button type="button" data-bg="c3" aria-pressed="false">C3 · blend</button>
+    </div>
+
+    <h2>Stars</h2>
+    <div class="row">
+      <label for="sDensity"><b>Density</b><span id="vDensity"></span></label>
+      <input type="range" id="sDensity" min="1" max="5" step="1" value="3">
+      <div class="ticks"><i>670</i><i>1020</i><i>1490</i><i>2220</i><i>3180</i></div>
+    </div>
+    <div class="row">
+      <label for="sCluster"><b>Clustering</b><span id="vCluster"></span></label>
+      <input type="range" id="sCluster" min="1" max="5" step="1" value="3">
+      <div class="ticks"><i>grid</i><i>random</i><i></i><i></i><i>clumped</i></div>
+    </div>
+    <div class="row">
+      <label for="sSize"><b>Size</b><span id="vSize"></span></label>
+      <input type="range" id="sSize" min="1" max="5" step="1" value="3">
+      <div class="ticks"><i>0.30×</i><i>0.44×</i><i>0.62×</i><i>0.80×</i><i>1×</i></div>
+    </div>
+
+    <label class="check">
+      <input type="checkbox" id="cText">
+      <span>Show text content</span>
+    </label>
+
+    <p class="live" id="live"></p>
+  </div>
+
+<script>
+var F = window.__starField;
+var field = new F.Field(document.getElementById("stars"));
+var world = document.getElementById("world");
+
+var sDensity = document.getElementById("sDensity");
+var sCluster = document.getElementById("sCluster");
+var sSize = document.getElementById("sSize");
+var cText = document.getElementById("cText");
+
+/* The scroll runway. With text off there is nothing in the document to give it
+   height, so the page would not scroll at all — and with text on we still want
+   to be able to keep going past the end of it. Either way the runway is
+   extended whenever you get close to the bottom, which is what makes the
+   scroll unbounded rather than merely long. */
+var RUNWAY = 6000;
+var runway = RUNWAY;
+
+function grow() {
+  var need = window.scrollY + window.innerHeight * 3;
+  if (need > runway) {
+    runway = need + RUNWAY;
+    applyHeight();
+  }
+}
+
+function applyHeight() {
+  var contentH = cText.checked
+    ? document.querySelector("main").offsetHeight + 120
+    : 0;
+  var h = Math.max(runway, contentH, window.innerHeight);
+  world.style.height = h + "px";
+  document.body.style.minHeight = h + "px";
+}
+
+function readout() {
+  var vw = window.innerWidth, vh = window.innerHeight;
+  var perMP = F.DENSITY[+sDensity.value - 1];
+  var onScreen = Math.round(perMP * (vw * vh) / 1e6);
+  document.getElementById("live").textContent =
+    "≈" + onScreen.toLocaleString() + " stars in view at " +
+    vw + "×" + vh + ". Resize the window and this number changes while the " +
+    "stars themselves stay put.";
+}
+
+function apply() {
+  document.getElementById("vDensity").textContent =
+    F.DENSITY[+sDensity.value - 1] + " / megapixel";
+  document.getElementById("vCluster").textContent =
+    F.CLUSTER_LABELS[+sCluster.value - 1];
+  document.getElementById("vSize").textContent =
+    F.SIZE[+sSize.value - 1].toFixed(2) + "×";
+  field.setOpts({
+    density: +sDensity.value,
+    cluster: +sCluster.value,
+    size: +sSize.value
+  });
+  readout();
+}
+
+[sDensity, sCluster, sSize].forEach(function (el) {
+  el.addEventListener("input", apply);
+});
+
+/* The `disabled` ATTRIBUTE on a <link> is not reliably applied at parse time —
+   all three sheets loaded and the last one won, so the field came up in C3's
+   grade with C2's button lit. Only the `disabled` PROPERTY is dependable, so
+   the active sheet is set from script at startup rather than trusted to
+   markup. */
+function applyBg(want) {
+  document.querySelectorAll("link[data-cloud]").forEach(function (l) {
+    l.disabled = l.dataset.cloud !== want;
+  });
+  document.querySelectorAll("[data-bg]").forEach(function (o) {
+    o.setAttribute("aria-pressed", String(o.dataset.bg === want));
+  });
+}
+
+document.querySelectorAll("[data-bg]").forEach(function (b) {
+  b.addEventListener("click", function () { applyBg(b.dataset.bg); });
+});
+applyBg("c2");
+
+cText.addEventListener("change", function () {
+  document.body.classList.toggle("text", cText.checked);
+  applyHeight();
+  field.update();
+});
+
+window.addEventListener("scroll", function () {
+  grow();
+  field.schedule();
+}, { passive: true });
+
+/* On resize only the tiles newly brought into view are built. Existing tiles
+   are left exactly where they are — that is the whole point of the round. */
+window.addEventListener("resize", function () {
+  applyHeight();
+  readout();
+  field.schedule();
+});
+
+var open = function () { document.body.classList.add("open"); };
+document.getElementById("hotspot").addEventListener("mouseenter", open);
+document.getElementById("hotspot").addEventListener("click", open);
+document.getElementById("close").addEventListener("click", function () {
+  document.body.classList.remove("open");
+});
+document.addEventListener("keydown", function (e) {
+  if (e.key === "Escape") document.body.classList.remove("open");
+});
+
+applyHeight();
+apply();
+</script>
+</body>
+</html>
