@@ -1,0 +1,141 @@
+/* ── Round 6 · same world, rasterised ───────────────────────────────────────
+   Identical to round 5's scaffold except that a tile is now a <canvas> rather
+   than a div carrying a stack of radial-gradients. See stars-canvas.js for why
+   — briefly: a CSS gradient layer is evaluated over the whole element box, so
+   round 5 spent ~1.2 billion pixel-gradient evaluations per repaint to draw a
+   few thousand small dots, and ~98% of that work produced transparency.
+
+   Everything the round-5 header said still holds. The world is measured in
+   absolute pixels and the viewport is a hole you look through at it; nothing
+   is sized in %; resizing reveals more world instead of restretching the same
+   sky; the vertical ramp is a long symmetric cycle because an infinite field
+   has no top or bottom; the vignette is gone because a vignette is anchored to
+   the viewport by definition; and browser zoom does the right thing for free.
+   -------------------------------------------------------------------------- */
+
+* { box-sizing: border-box; }
+
+/* The base colour behind the cloud. It used to come from whichever cloud-cN
+   sheet was active; with S1 the only backdrop, those sheets are gone and this
+   is the single source. */
+html { background: #010b09; }
+.sky { background-color: #010b09; }
+
+/* Tiles are built one MARGIN past the right edge on purpose, so a star just
+   off-screen is already drawn when a resize brings it into view. That overhang
+   would otherwise create a horizontal scrollbar. */
+html, body { overflow-x: hidden; }
+
+/* Hide the scrollbar without disabling scrolling — the page must still scroll,
+   since revealing more world by scrolling is the whole demo. `overflow: hidden`
+   would have killed that.
+
+   Side effect worth knowing: the scrollbar was occupying ~15px of viewport
+   width, so the centred text column was centred in the content area rather
+   than in the window. With the bar gone those are the same thing.
+
+   The cost is that the only visual cue the page scrolls at all is now gone.
+   Acceptable here because the field itself is the affordance, but it is a real
+   loss on a page whose whole point is that it keeps going. */
+html {
+  scrollbar-width: none;          /* Firefox */
+  -ms-overflow-style: none;       /* legacy Edge */
+}
+html::-webkit-scrollbar,
+body::-webkit-scrollbar { width: 0; height: 0; }
+
+
+body {
+  margin: 0;
+  color: #d6f5e6;
+  font: 16px/1.7 ui-sans-serif, system-ui, sans-serif;
+}
+
+#world {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.cloud {
+  position: absolute;
+  inset: 0;
+  background-repeat: repeat;
+  background-attachment: scroll;
+}
+
+.cloudsvg {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.stars {
+  position: absolute;
+  inset: 0;
+}
+
+/* Tiles are built one MARGIN past the right edge, and those layers had no
+   clipping of their own — so ~400px of horizontal overflow escaped to the
+   document (measured: 2584px scrollWidth against a 2185px viewport). The
+   `overflow-x: hidden` on html/body is meant to catch that, but propagation
+   of overflow between html and body is one of the murkier corners of CSS and
+   is not reliable across browsers. Clipping here, where the overdraw is
+   actually created, does not depend on any of that.
+
+   `clip` rather than `hidden` because `hidden` makes the element a scroll
+   container, which would let the overdraw be scrolled to programmatically and
+   would also disable the position:sticky/fixed behaviour of any descendant. */
+.stars, .phase, .cloudsvg { overflow: clip; }
+
+/* ── Twinkle ────────────────────────────────────────────────────────────────
+   Each phase layer holds a scattered subset of the stars and fades as a whole.
+   The compositor can animate opacity without repainting anything, so the cost
+   is independent of how many stars are in the layer — which is the entire
+   reason twinkle is affordable on a baked bitmap field.
+
+   Amplitude is a set of named keyframes rather than a custom property, because
+   an unregistered CSS variable inside a keyframe is not interpolatable and
+   would snap between values instead of easing. */
+.phase { position: absolute; inset: 0; }
+
+.phase.tw {
+  animation-duration: var(--tw-dur, 3.2s);
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+  /* Negative delay starts each layer partway through its own cycle, so the
+     four layers are evenly spread rather than dipping in unison. */
+  animation-delay: calc(var(--tw-dur, 3.2s) * var(--ph) / -4);
+}
+
+.stars.amp1 .phase.tw { animation-name: tw1; }
+.stars.amp2 .phase.tw { animation-name: tw2; }
+.stars.amp3 .phase.tw { animation-name: tw3; }
+.stars.amp4 .phase.tw { animation-name: tw4; }
+.stars.amp5 .phase.tw { animation-name: tw5; }
+.stars.twoff .phase.tw { animation-name: none; }
+
+@keyframes tw1 { 0%, 100% { opacity: 1 } 50% { opacity: .88 } }
+@keyframes tw2 { 0%, 100% { opacity: 1 } 50% { opacity: .74 } }
+@keyframes tw3 { 0%, 100% { opacity: 1 } 50% { opacity: .58 } }
+@keyframes tw4 { 0%, 100% { opacity: 1 } 50% { opacity: .38 } }
+@keyframes tw5 { 0%, 100% { opacity: 1 } 50% { opacity: .14 } }
+
+/* Anyone who has asked the OS not to animate things means it. */
+@media (prefers-reduced-motion: reduce) {
+  .phase.tw { animation-name: none !important; }
+}
+
+/* One canvas per tile, rasterised once at build time and thereafter composited
+   as a plain bitmap. Tiles are drawn larger than their cell and offset back by
+   --pad so a star on a cell boundary spills across it instead of being clipped
+   into a visible seam. `display: block` because a canvas is inline by default
+   and would otherwise sit on a text baseline. */
+.tile {
+  position: absolute;
+  display: block;
+  pointer-events: none;
+}

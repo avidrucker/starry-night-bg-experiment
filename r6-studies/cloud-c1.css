@@ -1,0 +1,37 @@
+/* ── C1 tiled · the round-1 grade, made infinite ────────────────────────────
+   Same palette as r4-studies/cloud-c1.css: dark, saturated, cobalt patch,
+   violet corner. What changes is that every gradient is now one blob per px
+   tile rather than a blob placed at a % of the frame.
+
+   The tile sizes are pairwise coprime primes. A single repeating tile reads as
+   wallpaper almost immediately; four coprime tiles only realign after their
+   least common multiple, which here is millions of pixels. That is the same
+   trick r2-02 used for stars, applied to cloud.
+
+   The ramp is a repeating-linear-gradient that rises and falls symmetrically
+   over 2657px, so the value at 0 equals the value at the end and there is no
+   seam where the cycle restarts. */
+
+.sky { background-color: #010b09; }
+
+.cloud {
+  background-image:
+    radial-gradient(60% 45% at 50% 50%, #0a4a37cc 0%, transparent 70%),
+    radial-gradient(55% 42% at 50% 50%, #0d2b4ab3 0%, transparent 72%),
+    radial-gradient(65% 50% at 50% 50%, #04241db3 0%, transparent 75%),
+    radial-gradient(45% 38% at 50% 50%, #1b123399 0%, transparent 70%),
+    repeating-linear-gradient(
+      180deg,
+      #010b09      0px,
+      #04241d   1130px,
+      #073322   1690px,
+      #04241d   2210px,
+      #010b09   2657px
+    );
+  background-size:
+    827px 733px,
+    1097px 971px,
+    1471px 1289px,
+    643px 887px,
+    100% 2657px;
+}

@@ -1,0 +1,867 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Starry night — round 6, canvas field</title>
+<link rel="stylesheet" href="r6-studies/base6.css">
+<script src="r6-studies/stars-canvas.js"></script>
+<script src="r6-studies/cloud-svg.js"></script>
+<style>
+  .hotspot {
+    position: fixed;
+    z-index: 21;
+    top: 0;
+    left: 0;
+    width: 108px;
+    height: 108px;
+  }
+  .hotspot::after {
+    content: "controls";
+    position: absolute;
+    top: 14px;
+    left: 16px;
+    padding: 5px 10px;
+    border-radius: 7px;
+    background: #04100ecc;
+    border: 1px solid #1d3a2e;
+    color: #7ba695;
+    font: 12px ui-sans-serif, system-ui, sans-serif;
+    white-space: nowrap;
+    opacity: 0;
+    transition: opacity .18s;
+    pointer-events: none;
+  }
+  .hotspot:hover::after { opacity: 1; }
+  body.open .hotspot { pointer-events: none; }
+  body.open .hotspot::after { opacity: 0; }
+
+  .panel {
+    position: fixed;
+    z-index: 22;
+    top: 14px;
+    left: 14px;
+    width: 310px;
+    padding: 14px 16px 16px;
+    border-radius: 12px;
+    background: #04100ee6;
+    border: 1px solid #1d3a2e;
+    backdrop-filter: blur(10px);
+    font: 13px/1.45 ui-sans-serif, system-ui, sans-serif;
+    opacity: 0;
+    visibility: hidden;
+    transform: translate(-8px, -8px) scale(.98);
+    transition: opacity .18s, transform .18s, visibility .18s;
+  }
+  body.open .panel { opacity: 1; visibility: visible; transform: none; }
+
+  .panel h2 {
+    margin: 0 0 10px;
+    font-size: 11px;
+    letter-spacing: .09em;
+    text-transform: uppercase;
+    color: #5d8a7a;
+  }
+  .close {
+    position: absolute;
+    top: 9px; right: 9px;
+    width: 24px; height: 24px;
+    cursor: pointer;
+    border-radius: 6px;
+    border: 1px solid #2a5344;
+    background: transparent;
+    color: #7ba695;
+    font: 13px/1 ui-sans-serif, system-ui, sans-serif;
+  }
+  .close:hover { background: #17402f; color: #eafff5; }
+
+  .row { margin-bottom: 13px; }
+  .row label {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 5px;
+  }
+  .row label b { font-weight: 600; }
+  .row label span { color: #7fe9ff; font-size: 12px; }
+  input[type=range] { width: 100%; accent-color: #2f9e78; margin: 0; }
+  .ticks {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 2px;
+    color: #4d7565;
+    font-size: 10px;
+  }
+  .ticks i { font-style: normal; }
+
+  .bgrow { display: flex; gap: 6px; margin-bottom: 14px; }
+  .bgrow button {
+    flex: 1;
+    cursor: pointer;
+    padding: 7px 4px;
+    border-radius: 7px;
+    border: 1px solid #2a5344;
+    background: #0c2119;
+    color: #a9cfbf;
+    font: 12px ui-sans-serif, system-ui, sans-serif;
+  }
+  .bgrow button[aria-pressed=true] {
+    background: #17402f; border-color: #4d9a7c; color: #eafff5;
+  }
+
+  /* Tab strip. The two slider groups control entirely different things and
+     are never useful at the same time, so they share the space rather than
+     making the panel twice as tall. */
+  .tabs {
+    display: flex;
+    gap: 4px;
+    margin: 0 0 12px;
+    padding: 3px;
+    border-radius: 8px;
+    background: #081a14;
+    border: 1px solid #16332a;
+  }
+  .tabs button {
+    flex: 1;
+    cursor: pointer;
+    padding: 6px 4px;
+    border-radius: 6px;
+    border: 0;
+    background: transparent;
+    color: #6d9787;
+    font: 12px ui-sans-serif, system-ui, sans-serif;
+  }
+  .tabs button[aria-selected=true] { background: #17402f; color: #eafff5; }
+  .group[hidden] { display: none; }
+  .hint {
+    margin: -4px 0 12px;
+    color: #4d7565;
+    font-size: 11px;
+    line-height: 1.45;
+  }
+
+  .seedrow { display: flex; gap: 6px; align-items: center; margin-top: 4px; }
+  .seedrow input[type=number] {
+    flex: 1;
+    min-width: 0;
+    padding: 6px 8px;
+    border-radius: 6px;
+    border: 1px solid #2a5344;
+    background: #081a14;
+    color: #d6f5e6;
+    font: 12px ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+  .seedrow button {
+    cursor: pointer;
+    padding: 6px 11px;
+    border-radius: 6px;
+    border: 1px solid #2a5344;
+    background: #0c2119;
+    color: #a9cfbf;
+    font: 12px ui-sans-serif, system-ui, sans-serif;
+  }
+  .seedrow button:hover { background: #17402f; color: #eafff5; }
+
+  .check {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 14px;
+    padding-top: 13px;
+    border-top: 1px solid #1a3128;
+    cursor: pointer;
+  }
+  .check input { accent-color: #2f9e78; width: 15px; height: 15px; }
+  .live {
+    margin-top: 10px;
+    color: #4d7565;
+    font-size: 11px;
+    line-height: 1.5;
+  }
+
+  /* Tachyons' measure + ml-auto/mr-auto, spelled out rather than pulled in.
+     Two deliberate differences from what was here before:
+
+     `em` not `ch`. A `ch` is the width of the font's "0" glyph, so `62ch`
+     resolves to a different column width on every machine depending on what
+     `system-ui` happens to be — the layout was not portable. An `em` is the
+     font size, which is the same everywhere.
+
+     `margin-left`/`margin-right` written out, not the `margin: 0 auto`
+     shorthand. Identical here, but the shorthand also resets the vertical
+     margins, so any later rule setting those gets silently clobbered. */
+  .measure-narrow { max-width: 20em; }
+  .measure        { max-width: 30em; }
+  .measure-wide   { max-width: 34em; }
+  .ml-auto { margin-left: auto; }
+  .mr-auto { margin-right: auto; }
+
+  /* Readable content over the field. Deliberately narrow and translucent —
+     the point is to prove the sky scrolls correctly underneath it. */
+  main {
+    position: relative;
+    z-index: 5;
+    padding: 90px 26px 140px;
+    display: none;
+  }
+  body.text main { display: block; }
+  main h1 { font-size: 26px; margin: 0 0 6px; font-weight: 600; }
+  main h2 {
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: .02em;
+    color: #9fe8c8;
+    margin: 44px 0 14px;
+    text-shadow: 0 1px 14px rgba(1, 12, 10, .95);
+  }
+  main p.sub { margin: 0 0 34px; color: #8fbfa9; }
+  main p {
+    margin: 0 0 22px;
+    text-shadow: 0 1px 14px rgba(1, 12, 10, .95), 0 0 3px rgba(1, 12, 10, .9);
+  }
+  main code { color: #7fe9ff; font-size: .92em; }
+  main a { color: #7fe9ff; }
+</style>
+</head>
+<body class="open">
+  <!-- class="sky" as well as id="world": each cloud stylesheet puts its base
+       colour on .sky, and without the class that rule has no target — the
+       gradients cover most of the field, so a missing base reads as slightly
+       wrong rather than obviously broken. -->
+  <div id="world" class="sky">
+    <div class="cloudsvg" id="cloudsvg"></div>
+    <div class="stars" id="stars"></div>
+  </div>
+
+  <main class="measure-wide ml-auto mr-auto">
+    <h1>Scroll.</h1>
+    <p class="sub">The stars do not move. There are simply more of them.</p>
+
+    <p>
+      This page is the sixth version of an experiment that started as a single
+      CSS background and turned into an argument about coordinate systems. Each
+      round threw away something the previous one had assumed was fine. What
+      follows is what was tried, what was measured, and what turned out to be
+      wrong — including the times the thing that was wrong was the measurement
+      itself.
+    </p>
+
+    <h2>Rounds one and two — a sky stapled to the window</h2>
+    <p>
+      The first two rounds drew a nebula out of layered CSS radial-gradients
+      and scattered stars across it. They looked reasonable in a screenshot and
+      fell apart the moment anyone touched the window. Every gradient was sized
+      in percentages and every star was positioned in percentages, so the whole
+      composition was pinned to the edges of the viewport. Resizing did not
+      reveal more sky. It restretched the same sky, dragging every star to a
+      new place and squashing each one into a slightly different ellipse.
+    </p>
+    <p>
+      Round two did produce one durable idea: tiling the star field on
+      pairwise-coprime prime-sized tiles, so the pattern only realigns after
+      their least common multiple, millions of pixels away. That trick comes
+      back later, and later still it turns out to solve less than it appeared
+      to.
+    </p>
+
+    <h2>Round three — measuring instead of guessing</h2>
+    <p>
+      Round three split the problem in two: a series of clouds and a series of
+      star fields, varied one at a time, so that a judgement about one could
+      not be contaminated by the other. Reference frames were sampled and
+      compared numerically — block standard deviation at five scales, local
+      contrast between neighbouring cells, and flood-fill blob detection to
+      measure star sizes and colours.
+    </p>
+    <p>
+      Three findings came out of it that survived every later round. The first
+      is about falloff: a star needs nearly all of its energy inside the first
+      quarter of its radius. A linear ramp puts a mid-luminance colour at forty
+      per cent of the way out, and the eye reads that as an edge — the stars
+      render as small shaded marbles with visible rims rather than as points of
+      light.
+    </p>
+    <p>
+      The second is that <code>box-shadow</code> is useless for bloom here. A
+      shadow paints outside the element's border box, and for these elements
+      that box begins well past the point where the star has already faded to
+      nothing. The result was a detached ring around every large star. Bloom
+      had to become part of the gradient itself.
+    </p>
+    <p>
+      The third took two attempts to understand. Measured against the
+      references, the stars' saturation came out at 0.01 in every size
+      quartile — effectively colourless. The cores had been pushed to near
+      white on the theory that real stars have white centres. But over a black
+      background, alpha scales all three colour channels equally, so a
+      near-white core can only ever measure as white no matter how saturated
+      the halo around it is. The fix was to keep real colour in the core and
+      let brightness come from alpha instead.
+    </p>
+    <p>
+      The most useful thing round three produced, though, was a discovery that
+      an earlier measurement had been invalid. A fine-grain noise layer was
+      added to the cloud to close a measured deficit in small-scale detail. It
+      made things worse by every metric. The reason was that the target was
+      wrong: the reference frames <em>contain stars</em>, and at an eight-pixel
+      sampling block a star is most of the block. Much of the references'
+      fine-scale variation was never the cloud at all — it was the star field.
+      A starless cloud could only ever measure as a deficit against it. The
+      experiment was reverted and the finding written into the stylesheet, so
+      that nobody would rediscover it a third time.
+    </p>
+
+    <h2>Round four — sliders, and being wrong about the numbers</h2>
+    <p>
+      All three of round three's clouds were rejected on sight, which is a
+      perfectly good result and a reminder that measuring how closely something
+      matches a reference is not the same as deciding whether it looks good.
+      Round four went back to the round-one and round-two backdrops, dropped
+      their drift animation — the nebula holds still; only the stars were ever
+      meant to change — and put the star field behind sliders for count,
+      clustering and size.
+    </p>
+    <p>
+      Every one of those sliders was recentred after the first look. The
+      initial ranges had too few stars and made them far too large. This is the
+      argument for building the controls rather than picking values: five
+      minutes of dragging replaced several rounds of guessing.
+    </p>
+    <p>
+      One thing worth keeping from that round: the uniform-grid clustering
+      option is a <em>jittered</em> grid, one star per sub-cell at a random
+      offset within it. It is the only arrangement here that is genuinely more
+      even than random placement, because random placement clumps on its own —
+      what looks like deliberate clustering is often just what randomness does.
+    </p>
+
+    <h2>Round five — a world instead of a picture</h2>
+    <p>
+      Round five threw out the percentages. There is now a world measured in
+      absolute pixels, and the window is a hole you look through at it. Nothing
+      is sized as a fraction of anything. Widen the window and you see more
+      world; the stars already on screen do not shift by a pixel, because their
+      coordinates never referred to the window in the first place.
+    </p>
+    <p>
+      That forced a second change. An infinite field cannot be a list — you
+      would run off the end of it, and remembering every star you had passed
+      would grow the page without bound. So a star's existence, position, size
+      and colour became a pure function of where it is. The field is divided
+      into tiles; each tile seeds a small generator with a hash of its own
+      coordinates, and that generator produces exactly the same stars every
+      time it is asked. Tiles outside the viewport are thrown away and rebuilt
+      identically when you return. Nothing is stored, so nothing can drift.
+      This was checked rather than assumed: after scrolling four thousand
+      pixels away and back, all twenty visible tiles were rebuilt
+      byte-identical.
+    </p>
+    <p>
+      Count also stopped making sense and became density. In an infinite field
+      "nine hundred and forty stars" is meaningless — nine hundred and forty in
+      what area? The slider now sets stars per megapixel and the number on
+      screen follows from how much window you have, which is the right way
+      round, since crowding is the thing you can actually see.
+    </p>
+    <p>
+      Two things had to be given up. A vertical ramp — dark along the top,
+      brightening toward the bottom — only means something when there is a top
+      and a bottom, so it became a long symmetric cycle with no visible seam.
+      The vignette went entirely: a vignette is anchored to the viewport by
+      definition, so it would have slid across the stars as you scrolled, which
+      is the precise effect the round existed to remove.
+    </p>
+    <p>
+      Browser zoom started behaving correctly with no code at all. Zoom out and
+      a CSS pixel becomes physically smaller <em>and</em> more world fits on
+      screen, so the stars get smaller and more tightly packed rather than
+      being individually redrawn. That falling out for free is a good sign that
+      the coordinate system is the honest one.
+    </p>
+
+    <h2>Round six — the same sky, drawn differently</h2>
+    <p>
+      Round five was correct and close to unusable. Scrolling ran at under
+      three frames a second, with nine frames in ten taking longer than 170
+      milliseconds and the worst taking 262. Zooming out to eighty per cent
+      stopped the page rendering altogether — across an entire scroll, not one
+      animation frame completed.
+    </p>
+    <p>
+      The cause was not the star count, and it was not the number of elements
+      on the page. Generating every star in the field costs about forty
+      milliseconds of JavaScript, once. The cause was that a CSS
+      <code>background-image</code> layer is evaluated across the whole element
+      box. A star with a twenty-pixel radius still cost a full tile's worth of
+      pixel work, because the browser has to composite that layer over the
+      entire box to discover that it is transparent everywhere else. At the
+      middle density notch in a modest window that came to 3,980 gradients over
+      a three-hundred-thousand-pixel box each: roughly 1.2 <em>billion</em>
+      pixel-gradient evaluations per repaint, of which about ninety-eight per
+      cent produced nothing at all.
+    </p>
+    <p>
+      So each tile became a <code>&lt;canvas&gt;</code>, rasterised once at
+      build time and thereafter composited as an ordinary bitmap — the one
+      thing a compositor is genuinely good at. The stars are drawn from a cache
+      of sprites baked lazily at each exact quantised radius and blitted at
+      one-to-one, never scaled, because canvas downscaling is a bilinear sample
+      of adjacent texels rather than a box filter and would have eaten the
+      bright cores of the small stars that make up most of the field.
+    </p>
+    <p>
+      The generator was left untouched, deliberately, down to the order in
+      which it draws its random numbers — so round six renders the identical
+      sky and the rewrite could be checked against it. Comparing the two
+      pixel-for-pixel: a mean absolute difference of 0.26 out of 255, a median
+      difference of zero, and ten pixels out of 1.66 million differing by more
+      than 32. Median frame time went from 27.7 milliseconds to 16.7, and the
+      ninetieth percentile from 172 to 18.
+    </p>
+    <p>
+      Two outright bugs turned up along the way, both of which had been present
+      since round five. Negative tile indices were never clamped, so the field
+      permanently built a column of tiles off the left edge of the world and a
+      row above the top of the document — places you cannot scroll to and can
+      never see. At a common window size that was nine of twenty-four tiles
+      rendering the unreachable. And the read-ahead margin was more than half a
+      tile wide, routinely buying a whole extra row and column for a few pixels
+      of benefit.
+    </p>
+    <p>
+      Both mattered more than they sound, because tile count is a step
+      function. Crossing a tile boundary adds an entire row <em>and</em> an
+      entire column at once, so zooming out does not degrade smoothly — it
+      falls off a shelf. That is why one hundred per cent felt fine and ninety
+      per cent did not.
+    </p>
+
+    <h2>The cloud that would not stop repeating</h2>
+    <p>
+      Zoomed out, the gradient nebula was visibly wallpaper. The
+      coprime-primes trick was supposed to prevent that, and the reasoning
+      behind it was wrong in an interesting way. Coprime tile sizes do delay
+      the point where the whole composite realigns. But each <em>layer</em> is
+      still individually periodic — one blob every 677 pixels, forever — and
+      the eye locks onto a single layer's lattice, not the composite's. At full
+      zoom barely one period is on screen, so there is nothing to compare
+      against; zoom out until two or three are visible at once and it announces
+      itself immediately.
+    </p>
+    <p>
+      The first attempt at a fix was to mask the repetition with a layer of
+      non-repeating procedural noise. It did not work well enough to keep.
+      Painted normally it lifted the blacks and flattened the whole grade,
+      because a translucent layer over everything can only ever add. Composited
+      with <code>soft-light</code> it reduced the measured periodicity by three
+      per cent, since soft-light is nearly a no-op on a field this dark. With
+      <code>overlay</code> it managed eight per cent and darkened the image by
+      eleven. The lesson was blunt: masking a repeat is far weaker than not
+      having one.
+    </p>
+    <p>
+      What replaced it uses SVG <code>feTurbulence</code>, and works because of
+      one property that tiled images do not have. Turbulence noise is a pure
+      function of user-space coordinates — ask for the value at a point and you
+      get the same answer regardless of which element is being painted. So each
+      tile renders an SVG whose <code>viewBox</code> is offset to that tile's
+      own world position, and the noise flows across tile boundaries
+      continuously. There is no lattice, and there is nothing to blend. Tiling
+      an ordinary SVG would repeat exactly like the gradients did; the offset
+      viewBox is the entire trick.
+    </p>
+    <p>
+      Seams were checked rather than eyeballed: at the tile boundaries the
+      largest column-to-column jump in brightness is between 0.04 and 0.11,
+      against a mean of 0.045 and a maximum of 0.20 elsewhere in the frame. The
+      boundaries are statistically indistinguishable from ordinary variation.
+    </p>
+    <p>
+      The cloud is three independent turbulence fields — a broad violet mass, a
+      green body and a fine pale highlight — each with its own base frequency
+      and, crucially, its own seed. Three layers at different frequencies
+      sharing one seed would simply be three scaled copies of the same shape.
+      Different seeds are what make them independent, and independence is why
+      the colours do not coincide and the result has any depth.
+    </p>
+    <p>
+      There was briefly a blur control, and it reintroduced the exact
+      problem the backdrop existed to solve. A blur pulls in whatever lies past
+      the edge of the shape being blurred, so with each tile's rectangle flush
+      to its own boundary, every tile faded out at its border and the grid
+      reappeared as a lattice of soft seams. It was fixed with a generous
+      bleed, and then removed altogether when it turned out not to be wanted —
+      which also let the rectangle sit flush again and cut the rasterised area
+      by nearly half.
+    </p>
+
+    <h2>Twinkling without redrawing</h2>
+    <p>
+      The stars are baked into bitmaps, which is the entire reason this version
+      is fast, and that makes animating them awkward: changing one star's
+      brightness by redrawing its tile costs about four milliseconds, so
+      refreshing a dozen tiles even ten times a second is roughly half a CPU.
+    </p>
+    <p>
+      Instead every tile is split across several canvases and each star is
+      assigned to one of them. One layer never animates; the rest share a
+      single CSS opacity animation at evenly staggered delays. Nothing is ever
+      redrawn — the compositor fades whole layers, which is close to free — and
+      because the stars within a layer are scattered rather than adjacent, you
+      do not notice that they share a phase. Which layer a star belongs to is
+      derived from a hash of its tile and index rather than from the
+      generator's random stream, so that adding twinkling did not shift every
+      subsequent star's colour and size and change the field that had
+      already been tuned.
+    </p>
+
+    <h2>What is still here</h2>
+    <p>
+      Keep scrolling as long as you like; the page extends itself as you
+      approach the bottom. Resize the window and the stars already on screen
+      will hold still while more of them come into view. Zoom out and they will
+      get smaller and more crowded rather than brighter. None of that is
+      handled anywhere in the code — it is all downstream of one decision, made
+      in round five, to describe the sky in pixels of world rather than
+      percentages of window.
+    </p>
+  </main>
+
+  <div class="hotspot" id="hotspot"></div>
+
+  <div class="panel" id="panel">
+    <button class="close" type="button" id="close" title="Hide controls" aria-label="Hide controls">✕</button>
+
+    <div class="tabs" role="tablist">
+      <button type="button" role="tab" data-tab="stars" aria-selected="true">Stars</button>
+      <button type="button" role="tab" data-tab="cloud" aria-selected="false">SVG cloud</button>
+      <button type="button" role="tab" data-tab="anim" aria-selected="false">Animation</button>
+    </div>
+
+    <div class="group" id="gStars">
+    <div class="row">
+      <label for="sDensity"><b>Density</b><span id="vDensity"></span></label>
+      <input type="range" id="sDensity" min="1" max="5" step="1" value="3">
+      <div class="ticks"><i>670</i><i>1020</i><i>1490</i><i>2220</i><i>3180</i></div>
+    </div>
+    <div class="row">
+      <label for="sCluster"><b>Clustering</b><span id="vCluster"></span></label>
+      <input type="range" id="sCluster" min="1" max="5" step="1" value="3">
+      <div class="ticks"><i>grid</i><i>random</i><i></i><i></i><i>clumped</i></div>
+    </div>
+    <div class="row">
+      <label for="sSize"><b>Size</b><span id="vSize"></span></label>
+      <input type="range" id="sSize" min="1" max="5" step="1" value="4">
+      <div class="ticks"><i>0.30×</i><i>0.44×</i><i>0.62×</i><i>0.80×</i><i>1×</i></div>
+    </div>
+    </div>
+
+    <div class="group" id="gCloud" hidden>
+      <p class="hint">Applies to the <b>S1 · SVG</b> backdrop — three
+      turbulence fields (violet, green, pale) each with its own seed.</p>
+      <div class="row">
+        <label for="sScale"><b>Scale</b><span id="vScale"></span></label>
+        <input type="range" id="sScale" min="1" max="5" step="1" value="3">
+        <div class="ticks"><i>vast</i><i></i><i></i><i></i><i>wispy</i></div>
+      </div>
+      <div class="row">
+        <label for="sDetail"><b>Detail</b><span id="vDetail"></span></label>
+        <input type="range" id="sDetail" min="1" max="5" step="1" value="2">
+        <div class="ticks"><i>smooth</i><i></i><i></i><i></i><i>intricate</i></div>
+      </div>
+      <div class="row">
+        <label for="sCoverage"><b>Coverage</b><span id="vCoverage"></span></label>
+        <input type="range" id="sCoverage" min="1" max="5" step="1" value="2">
+        <div class="ticks"><i>sparse</i><i></i><i></i><i></i><i>dense</i></div>
+      </div>
+      <div class="row">
+        <label for="sBalance"><b>Colour</b><span id="vBalance"></span></label>
+        <input type="range" id="sBalance" min="1" max="5" step="1" value="3">
+        <div class="ticks"><i>violet</i><i></i><i></i><i></i><i>green</i></div>
+      </div>
+      <div class="row">
+        <label for="sBright"><b>Brightness</b><span id="vBright"></span></label>
+        <input type="range" id="sBright" min="1" max="5" step="1" value="3">
+        <div class="ticks"><i>dim</i><i></i><i></i><i></i><i>vivid</i></div>
+      </div>
+      <div class="row">
+        <label for="sSeed"><b>Seed</b><span id="vSeed"></span></label>
+        <div class="seedrow">
+          <input type="number" id="sSeed" min="0" max="99999" step="1" value="3">
+          <button type="button" id="reroll" title="Random seed">Reroll</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="group" id="gAnim" hidden>
+      <label class="check" style="margin-top:0;padding-top:0;border-top:0">
+        <input type="checkbox" id="cTwinkle" checked>
+        <span>Twinkle</span>
+      </label>
+      <div class="row">
+        <label for="aSpeed"><b>Speed</b><span id="vSpeed"></span></label>
+        <input type="range" id="aSpeed" min="1" max="5" step="1" value="2">
+        <div class="ticks"><i>slow</i><i></i><i></i><i></i><i>fast</i></div>
+      </div>
+      <div class="row">
+        <label for="aDepth"><b>Depth</b><span id="vDepth"></span></label>
+        <input type="range" id="aDepth" min="1" max="5" step="1" value="3">
+        <div class="ticks"><i>subtle</i><i></i><i></i><i></i><i>blinking</i></div>
+      </div>
+      <div class="row">
+        <label for="aShare"><b>Share</b><span id="vShare"></span></label>
+        <input type="range" id="aShare" min="1" max="5" step="1" value="3">
+        <div class="ticks"><i>a few</i><i></i><i></i><i></i><i>all</i></div>
+      </div>
+      <p class="hint" style="margin-top:12px">Stars are split across 4 phase
+      layers that fade on staggered delays — nothing is redrawn, so the cost
+      does not scale with star count.</p>
+    </div>
+
+    <div id="starsOnly">
+      <label class="check">
+        <input type="checkbox" id="cText">
+        <span>Show text content</span>
+      </label>
+
+      <p class="live" id="live"></p>
+      <p class="live" id="perf"></p>
+    </div>
+  </div>
+
+<script>
+var F = window.__starField;
+var field = new F.Field(document.getElementById("stars"));
+var svgClouds = new window.__cloudSvg.Svg(document.getElementById("cloudsvg"));
+var world = document.getElementById("world");
+
+var sDensity = document.getElementById("sDensity");
+var sCluster = document.getElementById("sCluster");
+var sSize = document.getElementById("sSize");
+var cText = document.getElementById("cText");
+
+/* The scroll runway. With text off there is nothing in the document to give it
+   height, so the page would not scroll at all — and with text on we still want
+   to be able to keep going past the end of it. Either way the runway is
+   extended whenever you get close to the bottom, which is what makes the
+   scroll unbounded rather than merely long. */
+var RUNWAY = 6000;
+var runway = RUNWAY;
+
+function grow() {
+  var need = window.scrollY + window.innerHeight * 3;
+  if (need > runway) {
+    runway = need + RUNWAY;
+    applyHeight();
+  }
+}
+
+function applyHeight() {
+  var contentH = cText.checked
+    ? document.querySelector("main").offsetHeight + 120
+    : 0;
+  var h = Math.max(runway, contentH, window.innerHeight);
+  world.style.height = h + "px";
+  document.body.style.minHeight = h + "px";
+}
+
+function readout() {
+  var vw = window.innerWidth, vh = window.innerHeight;
+  var perMP = F.DENSITY[+sDensity.value - 1];
+  var onScreen = Math.round(perMP * (vw * vh) / 1e6);
+  document.getElementById("live").textContent =
+    "≈" + onScreen.toLocaleString() + " stars in view at " +
+    vw + "×" + vh + ". Resize the window and this number changes while the " +
+    "stars themselves stay put.";
+}
+
+function apply() {
+  document.getElementById("vDensity").textContent =
+    F.DENSITY[+sDensity.value - 1] + " / megapixel";
+  document.getElementById("vCluster").textContent =
+    F.CLUSTER_LABELS[+sCluster.value - 1];
+  document.getElementById("vSize").textContent =
+    F.SIZE[+sSize.value - 1].toFixed(2) + "×";
+  field.setOpts({
+    density: +sDensity.value,
+    cluster: +sCluster.value,
+    size: +sSize.value,
+    share: SHARE[+document.getElementById("aShare").value - 1]
+  });
+  readout();
+}
+
+[sDensity, sCluster, sSize].forEach(function (el) {
+  el.addEventListener("input", apply);
+});
+
+/* One backdrop now, so there is nothing to switch between — S1 is simply on.
+   The <link disabled> juggling and its parse-time bug went with the others. */
+svgClouds.setActive(true);
+
+cText.addEventListener("change", function () {
+  document.body.classList.toggle("text", cText.checked);
+  applyHeight();
+  field.update();
+  svgClouds.update();
+});
+
+window.addEventListener("scroll", function () {
+  grow();
+  field.schedule();
+  svgClouds.schedule();
+}, { passive: true });
+
+/* On resize only the tiles newly brought into view are built. Existing tiles
+   are left exactly where they are — that is the whole point of the round. */
+window.addEventListener("resize", function () {
+  applyHeight();
+  readout();
+  field.schedule();
+  svgClouds.schedule();
+});
+
+var open = function () { document.body.classList.add("open"); };
+document.getElementById("hotspot").addEventListener("mouseenter", open);
+document.getElementById("hotspot").addEventListener("click", open);
+document.getElementById("close").addEventListener("click", function () {
+  document.body.classList.remove("open");
+});
+document.addEventListener("keydown", function (e) {
+  if (e.key === "Escape") document.body.classList.remove("open");
+});
+
+/* A rolling frame-interval readout, so the A/B against index5.html can be made
+   by looking rather than by profiling. Reports the WORST frame in the last
+   second as well as the median — an average hides exactly the hitches that
+   made round 5 feel bad. */
+(function () {
+  var perf = document.getElementById("perf");
+  var last = performance.now();
+  var win = [];
+  requestAnimationFrame(function tick(now) {
+    win.push(now - last);
+    last = now;
+    if (win.length >= 60) {
+      var s = win.slice().sort(function (a, b) { return a - b; });
+      var med = s[s.length >> 1];
+      perf.textContent =
+        "render: " + (1000 / med).toFixed(0) + " fps median · worst frame " +
+        s[s.length - 1].toFixed(0) + "ms · " +
+        F.stats().sprites + " sprites cached";
+      win = [];
+    }
+    requestAnimationFrame(tick);
+  });
+})();
+
+/* ── Tabs ─────────────────────────────────────────────────────────────────
+   Selecting the cloud tab activates S1, because the cloud sliders do nothing
+   under any other backdrop and a panel of dead controls is worse than a
+   backdrop switch the user did not explicitly ask for. */
+var S = window.__cloudSvg;
+var cloudSliders = ["sScale", "sDetail", "sCoverage", "sBalance", "sBright"];
+
+function applyCloud() {
+  /* The seed is a plain number, so it can be typed as well as rerolled — the
+     field and the button drive the same value. Clamped and floored because a
+     blank or fractional box would otherwise reach feTurbulence as NaN and
+     silently render nothing. */
+  var seedEl = document.getElementById("sSeed");
+  var seed = Math.floor(+seedEl.value);
+  if (!isFinite(seed) || seed < 0) seed = 0;
+  if (seed > 99999) seed = 99999;
+
+  var o = {
+    scale: +document.getElementById("sScale").value,
+    detail: +document.getElementById("sDetail").value,
+    coverage: +document.getElementById("sCoverage").value,
+    balance: +document.getElementById("sBalance").value,
+    bright: +document.getElementById("sBright").value,
+    seed: seed
+  };
+  document.getElementById("vScale").textContent = S.LABELS.scale[o.scale - 1];
+  document.getElementById("vDetail").textContent =
+    S.LABELS.detail[o.detail - 1] + " · " + S.DETAIL[o.detail - 1] + " oct";
+  document.getElementById("vCoverage").textContent = S.LABELS.coverage[o.coverage - 1];
+  document.getElementById("vBalance").textContent = S.LABELS.balance[o.balance - 1];
+  document.getElementById("vBright").textContent = S.LABELS.bright[o.bright - 1];
+  document.getElementById("vSeed").textContent = "3 layers from #" + seed;
+  svgClouds.setOpts(o);
+}
+
+document.getElementById("sSeed").addEventListener("input", applyCloud);
+document.getElementById("reroll").addEventListener("click", function () {
+  document.getElementById("sSeed").value = Math.floor(Math.random() * 10000);
+  applyCloud();
+});
+
+cloudSliders.forEach(function (id) {
+  document.getElementById(id).addEventListener("input", applyCloud);
+});
+
+document.querySelectorAll("[data-tab]").forEach(function (b) {
+  b.addEventListener("click", function () {
+    var tab = b.dataset.tab;
+    document.querySelectorAll("[data-tab]").forEach(function (o) {
+      o.setAttribute("aria-selected", String(o === b));
+    });
+    document.getElementById("gStars").hidden = tab !== "stars";
+    document.getElementById("gCloud").hidden = tab !== "cloud";
+    document.getElementById("gAnim").hidden = tab !== "anim";
+    /* The text toggle and the star/render readouts belong to the star side —
+       on the cloud tab they are just noise about a thing you are not tuning. */
+    document.getElementById("starsOnly").hidden = tab !== "stars";
+  });
+});
+
+/* ── Animation ────────────────────────────────────────────────────────────
+   Speed and depth are pure CSS — a duration variable and a keyframe name — so
+   changing them costs nothing and takes effect on the next frame. Share is the
+   one that is not free: it decides which phase layer each star belongs to, so
+   it has to rebuild the field. */
+var SPEED = [7.5, 5.0, 3.2, 2.0, 1.2];
+var SPEED_LABEL = ["languid", "slow", "medium", "brisk", "fast"];
+var DEPTH_LABEL = ["subtle", "gentle", "medium", "strong", "blinking"];
+var SHARE = [0.15, 0.32, 0.55, 0.78, 1.0];
+var SHARE_LABEL = ["a few", "some", "half", "most", "all"];
+
+var starsEl = document.getElementById("stars");
+var aSpeed = document.getElementById("aSpeed");
+var aDepth = document.getElementById("aDepth");
+var aShare = document.getElementById("aShare");
+var cTwinkle = document.getElementById("cTwinkle");
+
+function applyAnim(rebuild) {
+  var sp = +aSpeed.value, dp = +aDepth.value, sh = +aShare.value;
+  starsEl.style.setProperty("--tw-dur", SPEED[sp - 1] + "s");
+  for (var i = 1; i <= 5; i++) starsEl.classList.remove("amp" + i);
+  starsEl.classList.add("amp" + dp);
+  starsEl.classList.toggle("twoff", !cTwinkle.checked);
+
+  document.getElementById("vSpeed").textContent =
+    SPEED_LABEL[sp - 1] + " · " + SPEED[sp - 1] + "s";
+  document.getElementById("vDepth").textContent = DEPTH_LABEL[dp - 1];
+  document.getElementById("vShare").textContent =
+    SHARE_LABEL[sh - 1] + " · " + Math.round(SHARE[sh - 1] * 100) + "%";
+
+  if (rebuild) {
+    field.setOpts({
+      density: +sDensity.value, cluster: +sCluster.value,
+      size: +sSize.value, share: SHARE[sh - 1]
+    });
+  }
+}
+
+aSpeed.addEventListener("input", function () { applyAnim(false); });
+aDepth.addEventListener("input", function () { applyAnim(false); });
+cTwinkle.addEventListener("change", function () { applyAnim(false); });
+aShare.addEventListener("input", function () { applyAnim(true); });
+
+applyHeight();
+apply();
+applyCloud();
+applyAnim(true);
+</script>
+</body>
+</html>
